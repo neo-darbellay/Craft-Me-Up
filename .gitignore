@@ -425,3 +425,6 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Microsoft thumbnails database
+Thumbs.db
