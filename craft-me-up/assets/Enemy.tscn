@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bgdh5mbc0dru3"]
+
+[ext_resource type="Script" uid="uid://damewhkvmanc1" path="res://scripts/Enemy.cs" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://ddpat5aru2dde" path="res://sprites/Character_Zombie.png" id="2_2fdgs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
+size = Vector2(16, 16)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_enemy"]
+light_mode = 1
+
+[node name="Enemy" type="CharacterBody2D" unique_id=2032469219]
+z_index = 1
+motion_mode = 1
+safe_margin = 0.05
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1413468074]
+shape = SubResource("RectangleShape2D_enemy")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=642025016]
+texture_filter = 1
+material = SubResource("CanvasItemMaterial_enemy")
+scale = Vector2(2, 2)
+texture = ExtResource("2_2fdgs")

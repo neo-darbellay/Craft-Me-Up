@@ -1,0 +1,258 @@
+using Godot;
+using System.Collections.Generic;
+
+/// <summary>
+/// An enemy that chases the player (and shoots if its type allows it).
+/// Drop enemy.tscn in a scene and set CharType, or instantiate it from code.
+/// </summary>
+public partial class Enemy : CharacterBody2D
+{
+	private const float TileSize = 16f;
+
+	// Draw order (CanvasItem.ZIndex). The AboveGround layer (leaves) must sit
+	// between the two: z_index = 2 on the AboveGround node in main.tscn.
+	private const int GroundZIndex = 1;   // under the leaves
+	private const int FlyingZIndex = 3;   // over the leaves
+
+	[Signal]
+	public delegate void DiedEventHandler(int score);
+
+	[ExportGroup("Character")]
+	[Export]
+	public PlayerCharacter.Type CharType = PlayerCharacter.Type.Zombie;
+
+	/// <summary>The enemy's target (found through the "player" group if left empty)</summary>
+	[Export]
+	public PlayerCharacter Target;
+
+	public int Lives { get; private set; }
+
+	/// <summary>The score given when the enemy dies</summary>
+	public int ScoreValue { get; private set; }
+
+	/// <summary>Distance (px) the enemy tries to keep from the target, null = rush it</summary>
+	public float? MaxDistance { get; private set; }
+
+	// Speed relative to the player's BaseSpeed
+	private float _speedMultiplier = 1f;
+	private bool _shoots;
+	private int _damage = 1;
+
+	// Seconds between two attacks
+	private float _attackCooldown = 1f;
+	private float _attackTimer;
+
+	private Sprite2D _sprite;
+	private CollisionShape2D _collisionShape;
+
+	// Texture name, size in tiles (1 = the player's size, whatever the texture's
+	// resolution) and tint
+	private static readonly Dictionary<PlayerCharacter.Type, (string Texture, float Size, Color Tint)> Visuals = new()
+	{
+		{ PlayerCharacter.Type.Zombie,         ("Zombie",        1f,   Colors.White) },
+		{ PlayerCharacter.Type.Skeleton,       ("Skeleton",      1f,   Colors.White) },
+		{ PlayerCharacter.Type.Baby_Zombie,    ("Zombie",        0.5f, Colors.White) },
+		{ PlayerCharacter.Type.Blaze,          ("Blaze",         1f,   Colors.White) },
+		{ PlayerCharacter.Type.Zombie_Pigman,  ("Zombie_Pigman", 1f,   Colors.White) },
+		{ PlayerCharacter.Type.SpiderJockey,   ("SpiderJockey",  2f,   Colors.White) },
+		{ PlayerCharacter.Type.WitherSkeleton, ("Skeleton",      1f,   new Color(0.25f, 0.25f, 0.25f)) },
+		{ PlayerCharacter.Type.Wither,         ("Wither",        2f,   Colors.White) },
+		{ PlayerCharacter.Type.Dragon,         ("Dragon",        3f,   Colors.White) },
+	};
+
+
+	public override void _Ready()
+	{
+		_sprite = GetNode<Sprite2D>("Sprite2D");
+		_collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
+
+		Target ??= GetTree().GetFirstNodeInGroup("player") as PlayerCharacter;
+
+		ApplyType();
+	}
+
+
+	/// <summary>Sets the stats, look and collisions depending on CharType</summary>
+	private void ApplyType()
+	{
+		bool canCollide = true;
+
+		// Flying enemies are drawn over the AboveGround layer, the others go under it
+		bool flying = false;
+
+		switch (CharType)
+		{
+			case PlayerCharacter.Type.Zombie:
+				Setup(lives: 10, speed: 0.4f, score: 1, cooldown: 1.0f);
+				break;
+			case PlayerCharacter.Type.Skeleton:
+				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, shoots: true, maxDistanceInTiles: 6);
+				break;
+			case PlayerCharacter.Type.Baby_Zombie:
+				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f);
+				break;
+			case PlayerCharacter.Type.Blaze:
+				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, shoots: true, maxDistanceInTiles: 9);
+				break;
+			case PlayerCharacter.Type.Zombie_Pigman:
+				Setup(lives: 20, speed: 0.2f, score: 5, cooldown: 1.6f);
+				break;
+			case PlayerCharacter.Type.SpiderJockey:
+				Setup(lives: 25, speed: 0.75f, score: 20, cooldown: 1.4f, shoots: true);
+				canCollide = false;
+				flying = true;
+				break;
+			case PlayerCharacter.Type.WitherSkeleton:
+				Setup(lives: 35, speed: 0.5f, score: 50, cooldown: 1.0f, damage: 3);
+				break;
+			case PlayerCharacter.Type.Wither:
+				Setup(lives: 50, speed: 0.2f, score: 100, cooldown: 0.9f, shoots: true);
+				canCollide = false;
+				flying = true;
+				break;
+			case PlayerCharacter.Type.Dragon:
+				Setup(lives: 100, speed: 0.5f, score: 250, cooldown: 2.3f, shoots: true);
+				canCollide = false;
+				flying = true;
+				break;
+			default:
+				GD.PushWarning($"Enemy: {CharType} is not an enemy type");
+				break;
+		}
+
+		// Layer 2 = enemies (the player doesn't collide with them), mask 1 = world + player
+		CollisionLayer = 2;
+		CollisionMask = canCollide ? 1u : 0u;
+
+		ZIndex = flying ? FlyingZIndex : GroundZIndex;
+
+		ApplyVisuals();
+	}
+
+
+	private void Setup(int lives, float speed, int score, float cooldown,
+		bool shoots = false, float? maxDistanceInTiles = null, int damage = 1)
+	{
+		Lives = lives;
+		_speedMultiplier = speed;
+		ScoreValue = score;
+		_attackCooldown = cooldown;
+		_shoots = shoots;
+		_damage = damage;
+		MaxDistance = maxDistanceInTiles * TileSize;
+	}
+
+
+	private void ApplyVisuals()
+	{
+		if (!Visuals.TryGetValue(CharType, out var visual))
+			return;
+
+		var texture = GD.Load<Texture2D>($"res://sprites/Character_{visual.Texture}.png");
+		float pixelSize = visual.Size * TileSize;
+
+		_sprite.Texture = texture;
+
+		// Fit the texture's longest side to the wanted size, so a 40px sprite and
+		// an 8px sprite end up the same size when they have the same Size
+		_sprite.Scale = Vector2.One * pixelSize / Mathf.Max(texture.GetWidth(), texture.GetHeight());
+		_sprite.Modulate = visual.Tint;
+
+		// New shape per enemy, so resizing one doesn't resize the others
+		_collisionShape.Shape = new RectangleShape2D { Size = Vector2.One * pixelSize };
+	}
+
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (Lives <= 0 || Target == null)
+		{
+			Velocity = Vector2.Zero;
+			return;
+		}
+
+		_attackTimer += (float)delta;
+
+		Vector2 toTarget = Target.GlobalPosition - GlobalPosition;
+		float distance = toTarget.Length();
+
+		// 1 = go towards the target, -1 = back off, scaled smoothly around MaxDistance
+		float direction = 1f;
+
+		if (MaxDistance.HasValue)
+			direction = Mathf.Clamp((distance - MaxDistance.Value) / MaxDistance.Value, -1f, 1f);
+
+		Velocity = distance > 0f
+			? toTarget / distance * Target.BaseSpeed * _speedMultiplier * direction
+			: Vector2.Zero;
+
+		MoveAndSlide();
+
+		if (_shoots)
+			TryShoot();
+		else
+			TryMeleeAttack();
+	}
+
+
+	private void TryShoot()
+	{
+		if (_attackTimer < _attackCooldown || Target.Lives <= 0)
+			return;
+
+		// TODO: spawn the projectile once projectiles exist
+		GD.Print("Shot");
+
+		_attackTimer = 0f;
+	}
+
+
+	/// <summary>Damages the player (or the obstacle) the enemy is touching</summary>
+	private void TryMeleeAttack()
+	{
+		if (_attackTimer < _attackCooldown)
+			return;
+
+		KinematicCollision2D obstacleHit = null;
+
+		for (int i = 0; i < GetSlideCollisionCount(); i++)
+		{
+			KinematicCollision2D collision = GetSlideCollision(i);
+
+			if (collision.GetCollider() is PlayerCharacter player)
+			{
+				// The player has priority over obstacles
+				player.Lives -= _damage;
+				_attackTimer = 0f;
+				return;
+			}
+
+			if (collision.GetCollider() is ObstacleLayer)
+				obstacleHit ??= collision;
+		}
+
+		if (obstacleHit != null)
+		{
+			var layer = (ObstacleLayer)obstacleHit.GetCollider();
+
+			// Push the point slightly into the tile so it lands in the right cell
+			layer.DamageAtWorld(obstacleHit.GetPosition() - obstacleHit.GetNormal(), _damage);
+			_attackTimer = 0f;
+		}
+	}
+
+
+	public void TakeDamage(int amount)
+	{
+		if (Lives <= 0)
+			return;
+
+		Lives -= amount;
+
+		if (Lives <= 0)
+		{
+			EmitSignal(SignalName.Died, ScoreValue);
+			QueueFree();
+		}
+	}
+}
