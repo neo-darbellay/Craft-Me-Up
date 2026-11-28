@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ck06bcixlf07a"]
 
-[ext_resource type="Script" uid="uid://duve60asjud3c" path="res://Footstep.cs" id="1_tsar4"]
+[ext_resource type="Script" uid="uid://duve60asjud3c" path="res://scripts/Footstep.cs" id="1_tsar4"]
 [ext_resource type="Texture2D" uid="uid://cslatflnk76h4" path="res://sprites/footprint.png" id="2_3lu1k"]
 
 [node name="Footstep" type="Node2D" unique_id=1833124315]
