@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Craft Me Up"
-run/main_scene="uid://tmilhtm5x5aa"
+run/main_scene="res://main_menu.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
 
