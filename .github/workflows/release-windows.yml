@@ -40,9 +40,17 @@ jobs:
           use-dotnet: true
           include-templates: true
 
+      - name: Locate Godot
+        run: |
+          # setup-godot puts "godot"/"godot4" on PATH; it does not set a GODOT4 env var
+          $godot = (Get-Command godot4, godot -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+          if (-not $godot) { throw "Godot executable not found on PATH" }
+          "GODOT_BIN=$godot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $godot --version
+
       - name: Import project
         run: |
-          & $env:GODOT4 --headless --path "$env:PROJECT_DIR" --editor --import
+          & $env:GODOT_BIN --headless --path "$env:PROJECT_DIR" --editor --import
 
       - name: Build C# project
         working-directory: craft-me-up
@@ -52,7 +60,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "$env:PROJECT_DIR/$env:EXPORT_DIR" | Out-Null
 
-          & $env:GODOT4 --headless `
+          & $env:GODOT_BIN --headless `
             --path "$env:PROJECT_DIR" `
             --export-release "Windows Desktop" `
             "$env:EXPORT_DIR/CraftMeUp.exe"
