@@ -1,0 +1,358 @@
+using Godot;
+using System.Collections.Generic;
+
+public partial class WaveManager : Node
+{
+	private const int BaseEnemyCount = 3;
+	private const int TileSize = 16;
+	private const int SpawnAttempts = 100;
+	private const int MinimumSpawnDistanceInTiles = 8;
+	private const int FallbackSpawnDistanceInTiles = 2;
+	private const double InitialGracePeriodSeconds = 3.0;
+	private const double BetweenWaveGracePeriodSeconds = 3.0;
+	private const double MobSpawnCooldownSeconds = 1.0;
+
+	private static readonly EnemyTypeWeight[] NormalEnemyTypes =
+	{
+		new(PlayerCharacter.Type.Zombie, 1),
+		new(PlayerCharacter.Type.Skeleton, 3),
+		new(PlayerCharacter.Type.Baby_Zombie, 5),
+		new(PlayerCharacter.Type.Zombie_Pigman, 10),
+		new(PlayerCharacter.Type.Blaze, 20)
+	};
+
+	[Export]
+	public PackedScene EnemyScene;
+
+	private readonly RandomNumberGenerator _random = new();
+	private readonly List<PlayerCharacter.Type> _pendingEnemies = new();
+	private readonly HashSet<Enemy> _activeEnemies = new();
+	private readonly HashSet<Vector2I> _spawnedCells = new();
+
+	private Node2D _world;
+	private PlayerCharacter _player;
+	private GameHud _hud;
+	private WorldGenerator _worldGenerator;
+	private TileMapLayer _ground;
+	private TileMapLayer _obstacles;
+	private int _nextEnemyIndex;
+	private double _timer;
+	private WaveState _state = WaveState.Finished;
+
+	public int CurrentWave { get; private set; } = 1;
+	public int Score { get; private set; }
+
+	private enum WaveState
+	{
+		WaitingToStart,
+		Spawning,
+		WaitingForEnemies,
+		Finished
+	}
+
+	private readonly record struct EnemyTypeWeight(PlayerCharacter.Type Type, int Weight);
+
+
+	public override void _Ready()
+	{
+		_world = GetParent() as Node2D;
+		if (_world == null)
+		{
+			GD.PushError("WaveManager must be a child of the game world.");
+			return;
+		}
+
+		_player = _world.GetNodeOrNull<PlayerCharacter>("Player");
+		_hud = _world.GetNodeOrNull<GameHud>("GameHud");
+		_worldGenerator = _world.GetNodeOrNull<WorldGenerator>("WorldGenerator");
+		_ground = _world.GetNodeOrNull<TileMapLayer>("Ground");
+		_obstacles = _world.GetNodeOrNull<TileMapLayer>("ObstacleLayer");
+
+		if (_player == null || _hud == null || _worldGenerator == null || _ground == null || _obstacles == null)
+		{
+			GD.PushError("WaveManager requires Player, GameHud, WorldGenerator, Ground, and ObstacleLayer nodes.");
+			return;
+		}
+
+		if (EnemyScene == null)
+		{
+			GD.PushError("WaveManager has no EnemyScene assigned.");
+			return;
+		}
+
+		if (_worldGenerator.MapSizeInTiles < 16 || _worldGenerator.MapSizeInTiles > 512)
+		{
+			GD.PushError($"WaveManager received an invalid map size: {_worldGenerator.MapSizeInTiles}.");
+			return;
+		}
+
+		_random.Randomize();
+		_hud.SetWaveNumber(CurrentWave);
+		_hud.SetScore(Score);
+
+		if (_player.Lives <= 0)
+		{
+			_state = WaveState.Finished;
+			return;
+		}
+
+		_state = WaveState.WaitingToStart;
+		_timer = InitialGracePeriodSeconds;
+	}
+
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (_state == WaveState.Finished)
+			return;
+
+		if (_player.Lives <= 0)
+			return;
+
+		if (_timer > 0)
+		{
+			_timer -= delta;
+			if (_timer > 0)
+				return;
+		}
+
+		switch (_state)
+		{
+			case WaveState.WaitingToStart:
+				BuildWave();
+				_state = WaveState.Spawning;
+				break;
+
+			case WaveState.Spawning:
+				SpawnNextEnemy();
+				break;
+
+			case WaveState.WaitingForEnemies:
+				if (_activeEnemies.Count > 0)
+					return;
+
+				CurrentWave++;
+				_hud.SetWaveNumber(CurrentWave);
+				_state = WaveState.WaitingToStart;
+				_timer = BetweenWaveGracePeriodSeconds;
+				break;
+		}
+	}
+
+
+	private void BuildWave()
+	{
+		_pendingEnemies.Clear();
+		_spawnedCells.Clear();
+		_nextEnemyIndex = 0;
+
+		int additionalEnemies = _random.RandiRange(CurrentWave, CurrentWave * 3 - 1);
+		int remainingEnemyBudget = BaseEnemyCount + additionalEnemies;
+
+		while (remainingEnemyBudget > 0)
+		{
+			EnemyTypeWeight selected = SelectNormalEnemyType(CurrentWave);
+			_pendingEnemies.Add(selected.Type);
+			remainingEnemyBudget -= System.Math.Max(1, selected.Weight);
+		}
+
+		AddBossesForWave(CurrentWave);
+	}
+
+
+	private EnemyTypeWeight SelectNormalEnemyType(int waveNumber)
+	{
+		double totalWeight = 0;
+
+		foreach (EnemyTypeWeight enemyType in NormalEnemyTypes)
+			totalWeight += GetWaveWeight(enemyType, waveNumber);
+
+		double roll = _random.Randf() * totalWeight;
+
+		foreach (EnemyTypeWeight enemyType in NormalEnemyTypes)
+		{
+			double weight = GetWaveWeight(enemyType, waveNumber);
+			if (roll <= weight)
+				return enemyType;
+
+			roll -= weight;
+		}
+
+		return NormalEnemyTypes[^1];
+	}
+
+
+	private static double GetWaveWeight(EnemyTypeWeight enemyType, int waveNumber)
+	{
+		double baseChance = 1.0 / enemyType.Weight;
+		double waveEffect = 1.0 + waveNumber * 0.05 * enemyType.Weight;
+		return baseChance * waveEffect;
+	}
+
+
+	private void AddBossesForWave(int waveNumber)
+	{
+		if (waveNumber % 5 != 0)
+			return;
+
+		int bossCount;
+		PlayerCharacter.Type bossType;
+
+		if (waveNumber % 50 == 0)
+		{
+			bossCount = waveNumber / 50;
+			bossType = PlayerCharacter.Type.Dragon;
+		}
+		else if (waveNumber % 25 == 0)
+		{
+			bossCount = waveNumber / 25;
+			bossType = PlayerCharacter.Type.Wither;
+		}
+		else if (waveNumber % 10 == 0)
+		{
+			bossCount = waveNumber / 10;
+			bossType = PlayerCharacter.Type.WitherSkeleton;
+		}
+		else
+		{
+			bossCount = waveNumber / 5;
+			bossType = PlayerCharacter.Type.SpiderJockey;
+		}
+
+		for (int i = 0; i < bossCount; i++)
+			_pendingEnemies.Add(bossType);
+	}
+
+
+	private void SpawnNextEnemy()
+	{
+		if (_nextEnemyIndex >= _pendingEnemies.Count)
+		{
+			_state = WaveState.WaitingForEnemies;
+			_timer = 0;
+			return;
+		}
+
+		PlayerCharacter.Type enemyType = _pendingEnemies[_nextEnemyIndex++];
+
+		if (TryFindSpawnPosition(out Vector2 spawnPosition))
+		{
+			Enemy enemy = EnemyScene.Instantiate<Enemy>();
+			enemy.CharType = enemyType;
+			enemy.Position = _world.ToLocal(spawnPosition);
+			enemy.Died += score => OnEnemyDied(enemy, score);
+			_activeEnemies.Add(enemy);
+			_world.AddChild(enemy);
+		}
+		else
+		{
+			GD.PushWarning($"Wave {CurrentWave}: no clear spawn tile was found for {enemyType}; skipping it.");
+		}
+
+		if (_nextEnemyIndex >= _pendingEnemies.Count)
+		{
+			_state = WaveState.WaitingForEnemies;
+			_timer = 0;
+		}
+		else
+		{
+			_timer = MobSpawnCooldownSeconds;
+		}
+	}
+
+
+	private bool TryFindSpawnPosition(out Vector2 spawnPosition)
+	{
+		for (int attempt = 0; attempt < SpawnAttempts; attempt++)
+		{
+			float angle = _random.Randf() * Mathf.Pi * 2f;
+			float distance = _random.RandfRange(
+				MinimumSpawnDistanceInTiles * TileSize,
+				MinimumSpawnDistanceInTiles * 2f * TileSize + TileSize);
+			Vector2 candidate = _player.GlobalPosition +
+				new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+			Vector2I cell = _ground.LocalToMap(_ground.ToLocal(candidate));
+
+			if (!IsSpawnCellValid(cell, MinimumSpawnDistanceInTiles * TileSize))
+				continue;
+
+			_spawnedCells.Add(cell);
+			spawnPosition = _ground.ToGlobal(_ground.MapToLocal(cell));
+			return true;
+		}
+
+		if (TryFindFallbackSpawnCell(MinimumSpawnDistanceInTiles * TileSize, out Vector2I fallbackCell) ||
+			TryFindFallbackSpawnCell(FallbackSpawnDistanceInTiles * TileSize, out fallbackCell))
+		{
+			_spawnedCells.Add(fallbackCell);
+			spawnPosition = _ground.ToGlobal(_ground.MapToLocal(fallbackCell));
+			return true;
+		}
+
+		spawnPosition = Vector2.Zero;
+		return false;
+	}
+
+
+	private bool TryFindFallbackSpawnCell(float minimumDistance, out Vector2I selectedCell)
+	{
+		List<Vector2I> availableCells = new();
+		int mapSize = _worldGenerator.MapSizeInTiles;
+
+		for (int y = 1; y < mapSize - 1; y++)
+		{
+			for (int x = 1; x < mapSize - 1; x++)
+			{
+				Vector2I cell = new(x, y);
+				if (IsSpawnCellValid(cell, minimumDistance))
+					availableCells.Add(cell);
+			}
+		}
+
+		if (availableCells.Count == 0)
+		{
+			selectedCell = default;
+			return false;
+		}
+
+		selectedCell = availableCells[_random.RandiRange(0, availableCells.Count - 1)];
+		return true;
+	}
+
+
+	private bool IsSpawnCellValid(Vector2I cell, float minimumDistance)
+	{
+		int mapSize = _worldGenerator.MapSizeInTiles;
+		if (cell.X < 1 || cell.X >= mapSize - 1 || cell.Y < 1 || cell.Y >= mapSize - 1)
+			return false;
+
+		if (_spawnedCells.Contains(cell) || _obstacles.GetCellSourceId(cell) != -1)
+			return false;
+
+		Vector2 position = _ground.ToGlobal(_ground.MapToLocal(cell));
+		if (position.DistanceSquaredTo(_player.GlobalPosition) < minimumDistance * minimumDistance)
+			return false;
+
+		float minimumEnemySpacingSquared = TileSize * TileSize;
+		foreach (Enemy enemy in _activeEnemies)
+		{
+			if (position.DistanceSquaredTo(enemy.GlobalPosition) < minimumEnemySpacingSquared)
+				return false;
+		}
+
+		return true;
+	}
+
+
+	private void OnEnemyDied(Enemy enemy, int score)
+	{
+		if (!_activeEnemies.Remove(enemy))
+			return;
+
+		if (enemy.IsBoss)
+			_player.Heal(1);
+
+		Score += score;
+		_hud.SetScore(Score);
+	}
+}

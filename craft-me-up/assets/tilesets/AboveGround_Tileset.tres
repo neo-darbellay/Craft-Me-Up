@@ -1,0 +1,40 @@
+[gd_resource type="TileSet" format=3 uid="uid://3i48sn767500"]
+
+[ext_resource type="Texture2D" uid="uid://cn4bqw6aj0xus" path="res://sprites/AboveGround_Jungle_Leaves.png" id="1_iioi3"]
+[ext_resource type="Texture2D" uid="uid://lagop4vqa0tn" path="res://sprites/AboveGround_Plains_Leaves.png" id="2_l8h0c"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iioi3"]
+resource_name = "Jungle_Leaves"
+texture = ExtResource("1_iioi3")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/1 = 1
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_l8h0c"]
+resource_name = "Plains_Leaves"
+texture = ExtResource("2_l8h0c")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/1 = 1
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_iioi3")
+sources/1 = SubResource("TileSetAtlasSource_l8h0c")

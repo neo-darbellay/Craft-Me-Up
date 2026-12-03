@@ -1,0 +1,122 @@
+[gd_resource type="TileSet" format=3 uid="uid://eqfsw76v5gi0"]
+
+[ext_resource type="Texture2D" uid="uid://byv2od5mqu3rv" path="res://sprites/Obstacle_Cobblestone.png" id="1_3fwxh"]
+[ext_resource type="Texture2D" uid="uid://b15aagqucvi7f" path="res://sprites/Obstacle_Dirt.png" id="2_f3upp"]
+[ext_resource type="Texture2D" uid="uid://dsgqcfv61cg82" path="res://sprites/Obstacle_Spawner.png" id="3_8cui5"]
+[ext_resource type="Texture2D" uid="uid://bbnjakv08c6bw" path="res://sprites/Obstacle_WoodPlanks.png" id="4_iqnhx"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3fwxh"]
+resource_name = "Cobblestone"
+texture = ExtResource("1_3fwxh")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 25
+0:0/1 = 1
+0:0/1/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/1/custom_data_0 = 25
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/2/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/2/custom_data_0 = 25
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/3/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/3/custom_data_0 = 25
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+0:0/4/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/4/custom_data_0 = 25
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f3upp"]
+resource_name = "Dirt"
+texture = ExtResource("2_f3upp")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 5
+0:0/1 = 1
+0:0/1/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/1/custom_data_0 = 5
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/2/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/2/custom_data_0 = 5
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/3/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/3/custom_data_0 = 5
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+0:0/4/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/4/custom_data_0 = 5
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8cui5"]
+resource_name = "Spawner"
+texture = ExtResource("3_8cui5")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_1 = true
+0:0/1 = 1
+0:0/1/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/1/custom_data_1 = true
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/2/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/2/custom_data_1 = true
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/3/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/3/custom_data_1 = true
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+0:0/4/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/4/custom_data_1 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iqnhx"]
+resource_name = "WoodPlanks"
+texture = ExtResource("4_iqnhx")
+0:0/next_alternative_id = 5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 10
+0:0/1 = 1
+0:0/1/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/1/custom_data_0 = 10
+0:0/2 = 2
+0:0/2/flip_h = true
+0:0/2/transpose = true
+0:0/2/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/2/custom_data_0 = 10
+0:0/3 = 3
+0:0/3/flip_h = true
+0:0/3/flip_v = true
+0:0/3/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/3/custom_data_0 = 10
+0:0/4 = 4
+0:0/4/flip_v = true
+0:0/4/transpose = true
+0:0/4/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/4/custom_data_0 = 10
+
+[resource]
+physics_layer_0/collision_layer = 8
+physics_layer_0/collision_mask = 0
+custom_data_layer_0/name = "max_health"
+custom_data_layer_0/type = 2
+custom_data_layer_1/name = "invincible"
+custom_data_layer_1/type = 1
+sources/0 = SubResource("TileSetAtlasSource_3fwxh")
+sources/1 = SubResource("TileSetAtlasSource_f3upp")
+sources/2 = SubResource("TileSetAtlasSource_8cui5")
+sources/3 = SubResource("TileSetAtlasSource_iqnhx")

@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://tmilhtm5x5aa"]
+
+[ext_resource type="Script" uid="uid://6so2jbhus1xy" path="res://scripts/BossBarManager.cs" id="1_3oufs"]
+[ext_resource type="TileSet" uid="uid://dqhj3uka35uwo" path="res://assets/tilesets/Ground_Tileset.tres" id="1_oduwx"]
+[ext_resource type="PackedScene" uid="uid://cyudn58m6u0ti" path="res://assets/player_character.tscn" id="2_cknsb"]
+[ext_resource type="TileSet" uid="uid://eqfsw76v5gi0" path="res://assets/tilesets/Obstacles_Tileset.tres" id="2_mg60w"]
+[ext_resource type="Script" uid="uid://c2c2p5bwviycs" path="res://scripts/ObstacleLayer.cs" id="2_nsuab"]
+[ext_resource type="TileSet" uid="uid://3i48sn767500" path="res://assets/tilesets/AboveGround_Tileset.tres" id="5_3oufs"]
+[ext_resource type="Script" uid="uid://bhq4cwfaqrey4" path="res://scripts/PauseMenu.cs" id="9_pause"]
+[ext_resource type="Script" uid="uid://csey3hjqiyser" path="res://scripts/FollowCamera.cs" id="10_camera"]
+[ext_resource type="Script" uid="uid://bqqtclo020nmk" path="res://scripts/WorldGenerator.cs" id="11_generator"]
+[ext_resource type="Script" uid="uid://cv183oy7if2v5" path="res://scripts/GameHud.cs" id="12_gamehud"]
+[ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="13_enemy"]
+[ext_resource type="Script" uid="uid://dtqbcw0ok1qjs" path="res://scripts/WaveManager.cs" id="14_wavemanager"]
+
+[node name="World" type="Node2D" unique_id=1099094845]
+
+[node name="WorldGenerator" type="Node" parent="." unique_id=156015611]
+script = ExtResource("11_generator")
+MapSizeInTiles = 96
+
+[node name="BossBarManager" type="CanvasLayer" parent="." unique_id=359620232]
+script = ExtResource("1_3oufs")
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=784333265]
+tile_set = ExtResource("1_oduwx")
+
+[node name="AboveGround" type="TileMapLayer" parent="." unique_id=148647825]
+z_index = 2
+tile_set = ExtResource("5_3oufs")
+
+[node name="ObstacleLayer" type="TileMapLayer" parent="." unique_id=1473897677]
+tile_set = ExtResource("2_mg60w")
+script = ExtResource("2_nsuab")
+
+[node name="Player" parent="." unique_id=103185046 instance=ExtResource("2_cknsb")]
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1500000001]
+script = ExtResource("9_pause")
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1500000002]
+script = ExtResource("10_camera")
+
+[node name="GameHud" type="CanvasLayer" parent="." unique_id=1500000003]
+script = ExtResource("12_gamehud")
+
+[node name="WaveManager" type="Node" parent="." unique_id=1500000004]
+script = ExtResource("14_wavemanager")
+EnemyScene = ExtResource("13_enemy")

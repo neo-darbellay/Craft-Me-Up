@@ -1,0 +1,438 @@
+using Godot;
+
+public partial class PlayerCharacter : CharacterBody2D
+{
+	[Signal]
+	public delegate void DiedEventHandler();
+
+	[Signal]
+	public delegate void HealthChangedEventHandler(int lives, int maxLives);
+
+	[ExportGroup("Movement")]
+	[Export(PropertyHint.Range, "0,1000")]
+	public float BaseSpeed = 200f;
+
+	[ExportGroup("Character")]
+	[Export]
+	public int Lives = 10;
+
+	public int MaxLives { get; private set; }
+
+	[Export]
+	public Type CharType = Type.Player;
+
+	[ExportGroup("Footsteps")]
+	[Export]
+	public PackedScene FootstepScene;
+
+	[Export(PropertyHint.Range, "1,100")]
+	public float StepDistance = 12.0f;
+
+	[Export(PropertyHint.Range, "0,20")]
+	public float FootOffset = 4.0f;
+
+	[Export(PropertyHint.Range, "0,20")]
+	public float StepBehind = 6.0f;
+
+	[ExportGroup("Footstep Appearance")]
+	[Export]
+	public Texture2D FootstepTexture;
+
+	[Export(PropertyHint.Range, "0.01,10")]
+	public float FootstepLifetime = 2.0f;
+
+	[Export(PropertyHint.Range, "0.01,5")]
+	public float FootstepScale = 1.0f;
+
+	[Export]
+	public Color FootstepColor = Colors.White;
+
+	[Export]
+	public bool FootstepFadeOut = true;
+
+	[ExportGroup("Aim Indicator")]
+
+	[Export(PropertyHint.Range, "0.1,10,0.1")]
+	public float AimRadiusMultiplier = 2.0f;
+
+	[Export(PropertyHint.Range, "0.1,5,0.1")]
+	public float AimArcWidthMultiplier = 2.0f;
+
+	[Export(PropertyHint.Range, "2,100,1")]
+	public int AimSegments = 24;
+
+	[Export(PropertyHint.Range, "0.1,10,0.1")]
+	public float AimLineWidth = 2.0f;
+
+	[Export]
+	public Color AimColor = Colors.White;
+
+
+	[ExportGroup("Aim Indicator Arrow")]
+
+	[Export(PropertyHint.Range, "1,30,0.5")]
+	public float AimArrowSideLength = 6.0f;
+
+	[Export]
+	public Color AimArrowColor = Colors.White;
+
+	private float _distanceSinceStep = 0.0f;
+	private bool _leftFoot = true;
+
+	private float _arrowCooldownTimer = 0.0f;
+	private float _fireballCooldownTimer = 0.0f;
+
+	// Same cooldowns (in seconds) as the C# version: 1.5 and 4.5 divided by the
+	// normal game speed (256), times 60
+	private float _arrowCooldown = 1.5f / 256f * 60f;
+	private float _fireballCooldown = 4.5f / 256f * 60f;
+
+
+	public enum ProjectileKind
+	{
+		Arrow,
+		Fireball
+	}
+
+
+	public enum Type
+	{
+		Player,
+		Zombie,
+		Skeleton,
+		Baby_Zombie,
+		Blaze,
+		Zombie_Pigman,
+		SpiderJockey,
+		WitherSkeleton,
+		Dragon,
+		Wither
+	}
+
+
+	private Line2D _aimIndicator;
+
+	private Polygon2D _aimArrow;
+
+	public override void _Ready()
+	{
+		Lives = Mathf.Max(0, Lives);
+		MaxLives = Lives;
+
+		// Layer 1 = player
+		// Mask 1 = world, mask 4 = obstacles
+		CollisionLayer = 1u;
+		CollisionMask = 1u | 8u;
+
+		// Lets enemies find their target
+		AddToGroup("player");
+
+		_aimIndicator = GetNodeOrNull<Line2D>("AimIndicator");
+		_aimArrow = GetNodeOrNull<Polygon2D>("AimArrow");
+
+		// Configure the indicator appearance
+		if (_aimIndicator != null)
+		{
+			_aimIndicator.Width = AimLineWidth;
+			_aimIndicator.DefaultColor = AimColor;
+		}
+
+		if (_aimArrow != null)
+		{
+			_aimArrow.Color = AimArrowColor;
+
+			float height = Mathf.Sqrt(3f) / 2f * AimArrowSideLength;
+
+			// Create an equilateral triangle
+			_aimArrow.Polygon = new Vector2[]
+			{
+			new Vector2(height * 2f / 3f, 0),
+			new Vector2(-height / 3f, -AimArrowSideLength / 2f),
+			new Vector2(-height / 3f, AimArrowSideLength / 2f)
+			};
+		}
+	}
+
+
+	// Shows where the next shot will go
+	public override void _Process(double delta)
+	{
+		if (_aimIndicator == null || _aimArrow == null)
+			return;
+
+		bool visible = Lives > 0;
+
+		_aimIndicator.Visible = visible;
+		_aimArrow.Visible = visible;
+
+		if (!visible)
+			return;
+
+		CollisionShape2D collision =
+			GetNode<CollisionShape2D>("CollisionShape2D");
+
+		if (collision.Shape is not RectangleShape2D rectangle)
+			return;
+
+		// Calculate the circle dimensions
+		float playerWidth = rectangle.Size.X;
+		float radius = playerWidth * AimRadiusMultiplier;
+
+		// Calculate the distance between the arc endpoints
+		float chordWidth = playerWidth * AimArcWidthMultiplier;
+
+		// Prevent invalid arcs
+		chordWidth = Mathf.Min(chordWidth, radius * 2f);
+
+		// Calculate the angle covered by the arc
+		float halfAngle = Mathf.Asin(chordWidth / (2f * radius));
+
+		// Get the aiming direction
+		Vector2 direction = (
+			ToLocal(GlobalPosition + GetAimDirection())
+			- ToLocal(GlobalPosition)
+		).Normalized();
+
+		float angle = direction.Angle();
+
+		// Generate the arc
+		Vector2[] points = new Vector2[AimSegments + 1];
+
+		for (int i = 0; i <= AimSegments; i++)
+		{
+			float currentAngle =
+				angle - halfAngle
+				+ (2f * halfAngle * i / AimSegments);
+
+			points[i] = new Vector2(
+				Mathf.Cos(currentAngle),
+				Mathf.Sin(currentAngle)
+			) * radius;
+		}
+
+		_aimIndicator.Points = points;
+
+		// Position the triangle's base at the arc's midpoint
+		float arrowHeight = Mathf.Sqrt(3f) / 2f * AimArrowSideLength;
+
+		_aimArrow.Position = direction * (radius + arrowHeight / 3f);
+		_aimArrow.Rotation = angle;
+	}
+
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (Lives <= 0)
+		{
+			Velocity = Vector2.Zero;
+			return;
+		}
+
+		UpdateTimers((float)delta);
+		GetPlayerInput();
+		HandleShootInput();
+
+		Vector2 previousPosition = GlobalPosition;
+
+		MoveAndSlide();
+
+		//ResolveCollisions();
+
+		// Calculate the actual distance travelled
+		float distanceMoved = previousPosition.DistanceTo(GlobalPosition);
+
+		if (distanceMoved > 0.0f)
+		{
+			_distanceSinceStep += distanceMoved;
+
+			while (_distanceSinceStep >= StepDistance)
+			{
+				MakeStep(Velocity);
+
+				_distanceSinceStep -= StepDistance;
+			}
+		}
+		else
+		{
+			_distanceSinceStep = 0.0f;
+		}
+	}
+
+
+	// Q = fireball, E = arrow (hold to keep shooting, the cooldowns limit the rate)
+	private void HandleShootInput()
+	{
+		if (Input.IsActionPressed("shoot_fireball") && TryShoot(ProjectileKind.Fireball))
+			Projectile.Fire(Projectile.Type.Fireball_Big, this, GetAimDirection());
+
+		if (Input.IsActionPressed("shoot_arrow") && TryShoot(ProjectileKind.Arrow))
+			Projectile.Fire(Projectile.Type.Arrow_Big, this, GetAimDirection());
+	}
+
+
+	public void TakeDamage(int amount)
+	{
+		if (Lives <= 0 || amount <= 0)
+			return;
+
+		Lives = Mathf.Max(0, Lives - amount);
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+
+		if (Lives <= 0)
+			EmitSignal(SignalName.Died);
+	}
+
+
+	public void Heal(int amount)
+	{
+		if (Lives <= 0 || amount <= 0 || Lives >= MaxLives)
+			return;
+
+		Lives = Mathf.Min(MaxLives, Lives + amount);
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+	}
+
+
+	public void RespawnAt(Vector2 spawnPosition)
+	{
+		if (Lives > 0)
+			return;
+
+		GlobalPosition = spawnPosition;
+		Velocity = Vector2.Zero;
+		_distanceSinceStep = 0f;
+		_arrowCooldownTimer = 0f;
+		_fireballCooldownTimer = 0f;
+		Lives = MaxLives;
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+	}
+
+
+	/// <summary>
+	/// The direction of the next shot: the closest enemy if auto aim is on, the cursor otherwise
+	/// </summary>
+	public Vector2 GetAimDirection()
+	{
+		Vector2 target = GetGlobalMousePosition();
+
+		if (GameSettings.AutoAim)
+		{
+			float best = float.MaxValue;
+
+			foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+			{
+				if (node is not Node2D enemy) continue;
+
+				float distance = GlobalPosition.DistanceSquaredTo(enemy.GlobalPosition);
+				if (distance < best)
+				{
+					best = distance;
+					target = enemy.GlobalPosition;   // no enemy = falls back to the cursor
+				}
+			}
+		}
+
+		return (target - GlobalPosition).Normalized();
+	}
+
+
+	private void GetPlayerInput()
+	{
+		Vector2 input = Input.GetVector(
+			"ui_left",
+			"ui_right",
+			"ui_up",
+			"ui_down"
+		);
+
+		Velocity = input * BaseSpeed;
+	}
+
+
+	//private void ResolveCollisions()
+	//{
+	//    for (int i = 0; i < GetSlideCollisionCount(); i++)
+	//    {
+	//        KinematicCollision2D collision = GetSlideCollision(i);
+
+	//        if (collision.GetCollider() is MovableObject body)
+	//        {
+	//            body.ApplyImpact(Velocity);
+	//        }
+	//    }
+	//}
+
+
+	private void MakeStep(Vector2 movement)
+	{
+		if (FootstepScene == null)
+			return;
+
+		Vector2 direction = movement.Normalized();
+
+		// Calculate the perpendicular direction
+		Vector2 perpendicular = new(-direction.Y, direction.X);
+
+		Vector2 sideOffset;
+
+		if (_leftFoot)
+			sideOffset = perpendicular * FootOffset;
+		else
+			sideOffset = -perpendicular * FootOffset;
+
+		// Position the footprint behind the player
+		Vector2 stepPosition =
+			GlobalPosition
+			- direction * StepBehind
+			+ sideOffset;
+
+		// Create the footprint
+		Footstep footstep = FootstepScene.Instantiate<Footstep>();
+
+		footstep.Setup(
+			FootstepTexture,
+			FootstepLifetime,
+			FootstepScale,
+			FootstepColor,
+			FootstepFadeOut
+		);
+
+		// Add the footprint to the player's parent
+		GetParent().AddChild(footstep);
+
+		footstep.GlobalPosition = stepPosition;
+
+		// Alternate between left and right feet
+		_leftFoot = !_leftFoot;
+	}
+
+
+	private void UpdateTimers(float delta)
+	{
+		_arrowCooldownTimer += delta;
+		_fireballCooldownTimer += delta;
+	}
+
+
+	/// <summary>
+	/// Checks the projectile's cooldown and, if it's ready, restarts it.
+	/// </summary>
+	/// <returns>true if the player can shoot this projectile right now</returns>
+	public bool TryShoot(ProjectileKind projectile)
+	{
+		bool isArrow = projectile == ProjectileKind.Arrow;
+
+		float timer = isArrow ? _arrowCooldownTimer : _fireballCooldownTimer;
+		float cooldown = isArrow ? _arrowCooldown : _fireballCooldown;
+
+		if (timer < cooldown)
+			return false;
+
+		if (isArrow)
+			_arrowCooldownTimer = 0.0f;
+		else
+			_fireballCooldownTimer = 0.0f;
+
+		return true;
+	}
+}

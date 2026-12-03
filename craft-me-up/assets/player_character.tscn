@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://cyudn58m6u0ti"]
+
+[ext_resource type="Texture2D" uid="uid://cakyg5i6yce36" path="res://sprites/Character_Player.png" id="1_02ohv"]
+[ext_resource type="Script" uid="uid://bihfcxvthy1jb" path="res://scripts/PlayerCharacter.cs" id="1_5up26"]
+[ext_resource type="PackedScene" uid="uid://ck06bcixlf07a" path="res://assets/footstep.tscn" id="2_0hvvw"]
+[ext_resource type="Texture2D" uid="uid://cslatflnk76h4" path="res://sprites/footprint.png" id="3_4akcp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_47utl"]
+size = Vector2(15, 15)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_47utl"]
+light_mode = 1
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=103185046]
+z_index = 1
+motion_mode = 1
+safe_margin = 0.05
+script = ExtResource("1_5up26")
+FootstepScene = ExtResource("2_0hvvw")
+StepDistance = 18.0
+FootOffset = 2.0
+StepBehind = 2.0
+FootstepTexture = ExtResource("3_4akcp")
+FootstepColor = Color(1, 1, 1, 0.39215687)
+AimArcWidthMultiplier = 1.8
+AimLineWidth = 2.5
+AimArrowSideLength = 8.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=535642304]
+shape = SubResource("RectangleShape2D_47utl")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=881353988]
+texture_filter = 1
+material = SubResource("CanvasItemMaterial_47utl")
+scale = Vector2(2, 2)
+texture = ExtResource("1_02ohv")
+
+[node name="AimIndicator" type="Line2D" parent="." unique_id=96654505]
+width = 2.0
+
+[node name="AimArrow" type="Polygon2D" parent="." unique_id=18858448]
