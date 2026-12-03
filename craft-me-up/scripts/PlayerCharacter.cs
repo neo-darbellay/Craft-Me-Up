@@ -283,6 +283,16 @@ public partial class PlayerCharacter : CharacterBody2D
 	}
 
 
+	public void Heal(int amount)
+	{
+		if (Lives <= 0 || amount <= 0 || Lives >= MaxLives)
+			return;
+
+		Lives = Mathf.Min(MaxLives, Lives + amount);
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+	}
+
+
 	/// <summary>
 	/// The direction of the next shot: the closest enemy if auto aim is on, the cursor otherwise
 	/// </summary>

@@ -353,6 +353,9 @@ public partial class WaveManager : Node
 		if (!_activeEnemies.Remove(enemy))
 			return;
 
+		if (enemy.IsBoss)
+			_player.Heal(1);
+
 		Score += score;
 		_hud.SetScore(Score);
 	}
