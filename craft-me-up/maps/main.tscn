@@ -2,13 +2,11 @@
 
 [ext_resource type="Script" uid="uid://6so2jbhus1xy" path="res://scripts/BossBarManager.cs" id="1_3oufs"]
 [ext_resource type="TileSet" uid="uid://dqhj3uka35uwo" path="res://assets/tilesets/Ground_Tileset.tres" id="1_oduwx"]
-[ext_resource type="PackedScene" uid="uid://cyudn58m6u0ti" path="res://assets/player_character.tscn" id="2_cknsb"]
 [ext_resource type="TileSet" uid="uid://eqfsw76v5gi0" path="res://assets/tilesets/Obstacles_Tileset.tres" id="2_mg60w"]
 [ext_resource type="Script" uid="uid://c2c2p5bwviycs" path="res://scripts/ObstacleLayer.cs" id="2_nsuab"]
 [ext_resource type="TileSet" uid="uid://3i48sn767500" path="res://assets/tilesets/AboveGround_Tileset.tres" id="5_3oufs"]
-[ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="6_mg60w"]
-[ext_resource type="Script" path="res://scripts/PauseMenu.cs" id="9_pause"]
-[ext_resource type="Script" path="res://scripts/FollowCamera.cs" id="10_camera"]
+[ext_resource type="Script" uid="uid://bhq4cwfaqrey4" path="res://scripts/PauseMenu.cs" id="9_pause"]
+[ext_resource type="Script" uid="uid://csey3hjqiyser" path="res://scripts/FollowCamera.cs" id="10_camera"]
 
 [node name="World" type="Node2D" unique_id=1099094845]
 
@@ -28,40 +26,6 @@ tile_set = ExtResource("5_3oufs")
 tile_map_data = PackedByteArray("AAABABYAAAAAAAAAAwABACIAAAAAAAAAAwADABAAAAAAAAAAAQAGACoAAAAAAAAAAwAIACgAAAAAAAAAAQAIACkAAAAAAAAAAwAKAAIAAAAAAAAAAQAMAAMAAAAAAAAAAgAMAAgAAAAAAAAAAwAMABYAAAAAAAAAAwAMAB8AAAAAAAAAAwANABYAAAAAAAAAAQAQAAQAAAAAAAAAAQAQAA0AAAAAAAAAAwAQAB0AAAAAAAAABAASACUAAAAAAAAABAATABQAAAAAAAAAAgAUABUAAAAAAAAAAQAVAAIAAAAAAAAABAAVABIAAAAAAAAABAAWAAQAAAAAAAAAAwAWACgAAAAAAAAABAAXAAEAAAAAAAAAAQAXAAUAAAAAAAAABAAXAAoAAAAAAAAAAQAXABEAAAAAAAAABAAZAAMAAAAAAAAABAAZABwAAAAAAAAABAAaABEAAAAAAAAABAAbAAcAAAAAAAAAAQAbABIAAAAAAAAABAAdACQAAAAAAAAAAgAfAAkAAAAAAAAAAwAgABQAAAAAAAAAAgAgACgAAAAAAAAABAAhAAQAAAAAAAAABAAhAAcAAAAAAAAABAAhAAkAAAAAAAAAAQAiAAwAAAAAAAAAAgAiABUAAAAAAAAAAQAkAAQAAAAAAAAABAAkABkAAAAAAAAAAgAkACgAAAAAAAAAAQAlAAQAAAAAAAAAAwAnABcAAAAAAAAAAgAoABMAAAAAAAAAAgAoACsAAAAAAAAABAApABIAAAAAAAAAAQAqACcAAAAAAAAABAArABYAAAAAAAAABAArACIAAAAAAAAAAQAtAB0AAAAAAAAAAQAvAAMAAAAAAAAAAgAvAAQAAAAAAAAAAwAvABcAAAAAAAAAAwAvACsAAAAAAAAAAQAxAAkAAAAAAAAAAwAyABYAAAAAAAAAAQAyABcAAAAAAAAAAgAyACAAAAAAAAAABAAzACcAAAAAAAAAAQA0ACsAAAAAAAAAAgA1AA0AAAAAAAAAAgA1ABwAAAAAAAAAAgA1ACcAAAAAAAAABAA2AAEAAAAAAAAABAA2ACYAAAAAAAAAAwA2ACsAAAAAAAAAAgA5AAYAAAAAAAAAAwA6AAEAAAAAAAAABAA8AAMAAAAAAAAAAQA8AAcAAAAAAAAABAA9ACMAAAAAAAAAAgA+AA8AAAAAAAAABAA/AB0AAAAAAAAAAwBAABgAAAAAAAAAAQBBABAAAAAAAAAAAQBBABMAAAAAAAAABABBABsAAAAAAAAABABCAAsAAAAAAAAAAQBCAB8AAAAAAAAAAwBDAAwAAAAAAAAABABEABYAAAAAAAAAAwBGAAUAAAAAAAAAAwBGABoAAAAAAAAABABHAA4AAAAAAAAAAwBHABMAAAAAAAAAAQBIAAYAAAAAAAAABABJAAQAAAAAAAAAAQBKAAYAAAAAAAAAAwBKAA4AAAAAAAAABABKACUAAAAAAAAAAQBKACcAAAAAAAAAAQBMABcAAAAAAAAAAQBNAB0AAAAAAAAAAQBNAB4AAAAAAAAAAgBOAB4AAAAAAAAAAgA=")
 tile_set = ExtResource("2_mg60w")
 script = ExtResource("2_nsuab")
-
-[node name="Player" parent="." unique_id=103185046 instance=ExtResource("2_cknsb")]
-position = Vector2(698, 408)
-
-[node name="Zombie" parent="." unique_id=1253542328 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 432)
-
-[node name="Skeleton" parent="." unique_id=2032469219 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 455)
-CharType = 2
-
-[node name="Blaze" parent="." unique_id=1834963484 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 500)
-CharType = 4
-
-[node name="ZombiePigman" parent="." unique_id=1881179758 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 522)
-CharType = 5
-
-[node name="SpiderJockey" parent="." unique_id=641051605 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 544)
-CharType = 6
-
-[node name="WitherSkeleton" parent="." unique_id=1980197608 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 565)
-CharType = 7
-
-[node name="Dragon" parent="." unique_id=1986444817 instance=ExtResource("6_mg60w")]
-position = Vector2(510, 588)
-CharType = 8
-
-[node name="Wither" parent="." unique_id=305402230 instance=ExtResource("6_mg60w")]
-position = Vector2(511, 613)
-CharType = 9
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1500000001]
 script = ExtResource("9_pause")
