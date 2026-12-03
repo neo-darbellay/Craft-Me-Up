@@ -100,7 +100,7 @@ public partial class WaveManager : Node
 	}
 
 
-	public override void _Process(double delta)
+	public override void _PhysicsProcess(double delta)
 	{
 		if (_state == WaveState.Finished)
 			return;
