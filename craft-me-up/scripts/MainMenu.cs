@@ -6,6 +6,8 @@ using Godot;
 /// </summary>
 public partial class MainMenu : Control
 {
+	private static readonly Vector2I MinimumWindowSize = new(960, 540);
+
 	/// <summary>The scene loaded when pressing "Play the game"</summary>
 	[Export(PropertyHint.File, "*.tscn")]
 	public string GameScenePath = "res://maps/main.tscn";
@@ -20,6 +22,8 @@ public partial class MainMenu : Control
 
 	public override void _Ready()
 	{
+		DisplayServer.WindowSetMinSize(MinimumWindowSize);
+
 		_mainPanel = GetNode<Control>("MainPanel");
 		_settingsPanel = GetNode<Control>("SettingsPanel");
 
