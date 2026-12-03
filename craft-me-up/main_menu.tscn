@@ -5,6 +5,7 @@
 [ext_resource type="TileSet" uid="uid://3i48sn767500" path="res://assets/tilesets/AboveGround_Tileset.tres" id="3_qe12f"]
 [ext_resource type="TileSet" uid="uid://eqfsw76v5gi0" path="res://assets/tilesets/Obstacles_Tileset.tres" id="4_8qtwp"]
 [ext_resource type="Script" uid="uid://c2c2p5bwviycs" path="res://scripts/ObstacleLayer.cs" id="5_dy7ct"]
+[ext_resource type="Texture2D" uid="uid://fxone6gwxxy0" path="res://sprites/Logo.png" id="6_nlkkf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_focus"]
 content_margin_left = 16.0
@@ -164,13 +165,10 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="TitleLabel" type="Label" parent="MainPanel/MainCard/MainButtons" unique_id=626326566]
+[node name="Title" type="TextureRect" parent="MainPanel/MainCard/MainButtons" unique_id=258180444]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
-text = "Craft Me Up"
-horizontal_alignment = 1
+texture = ExtResource("6_nlkkf")
+expand_mode = 5
 
 [node name="Spacer" type="Control" parent="MainPanel/MainCard/MainButtons" unique_id=729382245]
 custom_minimum_size = Vector2(0, 16)
