@@ -16,7 +16,6 @@ public partial class MainMenu : Control
 	private Button _playButton;
 	private Button _settingsButton;
 	private CheckButton _autoAimToggle;
-	private Button[] _mapSizeButtons;
 
 
 	public override void _Ready()
@@ -41,10 +40,10 @@ public partial class MainMenu : Control
 		};
 
 		// Map size: one toggle button per GameSettings.MapSizeOption, in the same order
+		// (the selected one is shown in green by the menu's theme)
 		var container = GetNode<Control>("%MapSizeButtons");
-		_mapSizeButtons = new Button[container.GetChildCount()];
 
-		for (int i = 0; i < _mapSizeButtons.Length; i++)
+		for (int i = 0; i < container.GetChildCount(); i++)
 		{
 			int index = i;
 			Button button = container.GetChild<Button>(i);
@@ -56,13 +55,8 @@ public partial class MainMenu : Control
 
 				GameSettings.MapSize = (GameSettings.MapSizeOption)index;
 				GameSettings.Save();
-				RefreshMapSizeColors();
 			};
-
-			_mapSizeButtons[i] = button;
 		}
-
-		RefreshMapSizeColors();
 
 		ShowSettings(false);
 
@@ -91,14 +85,6 @@ public partial class MainMenu : Control
 			_autoAimToggle.GrabFocus();
 		else
 			_settingsButton.GrabFocus();
-	}
-
-
-	// The selected map size is highlighted in green (like in ShootMeUp)
-	private void RefreshMapSizeColors()
-	{
-		foreach (Button button in _mapSizeButtons)
-			button.Modulate = button.ButtonPressed ? Colors.LightGreen : Colors.White;
 	}
 
 
