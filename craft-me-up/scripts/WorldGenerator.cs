@@ -6,6 +6,8 @@ public partial class WorldGenerator : Node
 	private const int TileSize = 16;
 	private const int ChunkSize = 16;
 	private const int ObstacleHealthPerChunk = 160;
+	private const float MinimumObstacleDensityMultiplier = 0.5f;
+	private const float MaximumObstacleDensityMultiplier = 1.5f;
 
 	private const int BedrockSource = 0;
 	private const int SandSource = 1;
@@ -188,11 +190,13 @@ public partial class WorldGenerator : Node
 		{
 			for (int chunkX = 0; chunkX < mapSize; chunkX += ChunkSize)
 			{
+				int chunkRight = System.Math.Min(chunkX + ChunkSize, mapSize);
+				int chunkBottom = System.Math.Min(chunkY + ChunkSize, mapSize);
 				List<Vector2I> availableCells = new();
 
-				for (int y = chunkY; y < System.Math.Min(chunkY + ChunkSize, mapSize); y++)
+				for (int y = chunkY; y < chunkBottom; y++)
 				{
-					for (int x = chunkX; x < System.Math.Min(chunkX + ChunkSize, mapSize); x++)
+					for (int x = chunkX; x < chunkRight; x++)
 					{
 						Vector2I cell = new(x, y);
 						if (!occupied.Contains(cell))
@@ -200,7 +204,20 @@ public partial class WorldGenerator : Node
 					}
 				}
 
-				int remainingHealth = ObstacleHealthPerChunk;
+				float chunkCenterX = (chunkX + chunkRight) / 2f;
+				float chunkCenterY = (chunkY + chunkBottom) / 2f;
+				float distanceToBorder = Mathf.Min(
+					Mathf.Min(chunkCenterX, chunkCenterY),
+					Mathf.Min(mapSize - chunkCenterX, mapSize - chunkCenterY));
+				float borderProximity = 1f - Mathf.Clamp(distanceToBorder / (mapSize / 2f), 0f, 1f);
+				float chunkAreaRatio =
+					(chunkRight - chunkX) * (chunkBottom - chunkY) / (float)(ChunkSize * ChunkSize);
+				float densityMultiplier = Mathf.Lerp(
+					MinimumObstacleDensityMultiplier,
+					MaximumObstacleDensityMultiplier,
+					borderProximity);
+				int remainingHealth = Mathf.RoundToInt(
+					ObstacleHealthPerChunk * chunkAreaRatio * densityMultiplier);
 
 				while (remainingHealth > 0 && availableCells.Count > 0)
 				{

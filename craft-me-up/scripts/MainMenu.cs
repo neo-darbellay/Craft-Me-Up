@@ -18,6 +18,8 @@ public partial class MainMenu : Control
 	private Button _playButton;
 	private Button _settingsButton;
 	private CheckButton _autoAimToggle;
+	private HSlider _gameSpeedSlider;
+	private Label _gameSpeedValue;
 
 
 	public override void _Ready()
@@ -30,6 +32,8 @@ public partial class MainMenu : Control
 		_playButton = GetNode<Button>("%PlayButton");
 		_settingsButton = GetNode<Button>("%SettingsButton");
 		_autoAimToggle = GetNode<CheckButton>("%AutoAimToggle");
+		_gameSpeedSlider = GetNode<HSlider>("%GameSpeedSlider");
+		_gameSpeedValue = GetNode<Label>("%GameSpeedValue");
 
 		_playButton.Pressed += OnPlayPressed;
 		_settingsButton.Pressed += () => ShowSettings(true);
@@ -42,6 +46,10 @@ public partial class MainMenu : Control
 			GameSettings.AutoAim = on;
 			GameSettings.Save();
 		};
+
+		_gameSpeedSlider.Value = GameSettings.GameSpeed;
+		UpdateGameSpeedValue();
+		_gameSpeedSlider.ValueChanged += OnGameSpeedChanged;
 
 		ShowSettings(false);
 
@@ -76,5 +84,20 @@ public partial class MainMenu : Control
 	private void OnPlayPressed()
 	{
 		GetTree().ChangeSceneToFile(GameScenePath);
+	}
+
+
+	private void OnGameSpeedChanged(double value)
+	{
+		GameSettings.GameSpeed = (float)value;
+		Engine.TimeScale = GameSettings.GameSpeed;
+		UpdateGameSpeedValue();
+		GameSettings.Save();
+	}
+
+
+	private void UpdateGameSpeedValue()
+	{
+		_gameSpeedValue.Text = $"{Mathf.RoundToInt(GameSettings.GameSpeed * 100f)}%";
 	}
 }
