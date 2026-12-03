@@ -87,7 +87,6 @@ public partial class WaveManager : Node
 		}
 
 		_random.Randomize();
-		_player.Died += StopWaves;
 		_hud.SetWaveNumber(CurrentWave);
 		_hud.SetScore(Score);
 
@@ -108,10 +107,7 @@ public partial class WaveManager : Node
 			return;
 
 		if (_player.Lives <= 0)
-		{
-			StopWaves();
 			return;
-		}
 
 		if (_timer > 0)
 		{
@@ -358,12 +354,5 @@ public partial class WaveManager : Node
 
 		Score += score;
 		_hud.SetScore(Score);
-	}
-
-
-	private void StopWaves()
-	{
-		_state = WaveState.Finished;
-		_pendingEnemies.Clear();
 	}
 }

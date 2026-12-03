@@ -98,6 +98,8 @@ public partial class Projectile : CharacterBody2D
 
 	public override void _Ready()
 	{
+		AddToGroup("projectiles");
+
 		_stats = StatsByType[_type];
 
 		float speed = _stats.Speed * ReferenceSpeed;

@@ -293,6 +293,21 @@ public partial class PlayerCharacter : CharacterBody2D
 	}
 
 
+	public void RespawnAt(Vector2 spawnPosition)
+	{
+		if (Lives > 0)
+			return;
+
+		GlobalPosition = spawnPosition;
+		Velocity = Vector2.Zero;
+		_distanceSinceStep = 0f;
+		_arrowCooldownTimer = 0f;
+		_fireballCooldownTimer = 0f;
+		Lives = MaxLives;
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+	}
+
+
 	/// <summary>
 	/// The direction of the next shot: the closest enemy if auto aim is on, the cursor otherwise
 	/// </summary>
