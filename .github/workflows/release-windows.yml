@@ -1,0 +1,74 @@
+name: Release Windows Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_title:
+        description: "Title of the GitHub release"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows Release
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      PROJECT_DIR: craft-me-up
+      EXPORT_DIR: builds
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: true
+          include-templates: true
+
+      - name: Import project
+        run: |
+          & $env:GODOT4 --headless --path "$env:PROJECT_DIR" --editor --import
+
+      - name: Build C# project
+        working-directory: craft-me-up
+        run: dotnet build "Craft Me Up.csproj" --configuration Release
+
+      - name: Export Windows build
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:PROJECT_DIR/$env:EXPORT_DIR" | Out-Null
+
+          & $env:GODOT4 --headless `
+            --path "$env:PROJECT_DIR" `
+            --export-release "Windows Desktop" `
+            "$env:EXPORT_DIR/CraftMeUp.exe"
+
+      - name: Package Windows build
+        run: |
+          Compress-Archive `
+            -Path "$env:PROJECT_DIR/$env:EXPORT_DIR/*" `
+            -DestinationPath "CraftMeUp-Windows.zip" `
+            -Force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ github.run_number }}
+          name: ${{ inputs.release_title }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: CraftMeUp-Windows.zip
