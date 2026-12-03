@@ -144,16 +144,10 @@ public partial class PlayerCharacter : CharacterBody2D
 	private void HandleShootInput()
 	{
 		if (Input.IsActionPressed("shoot_fireball") && TryShoot(ProjectileKind.Fireball))
-		{
-			// TODO: spawn the projectile once projectiles exist
-			GD.Print("Shot fireball");
-		}
+			Projectile.Fire(Projectile.Type.Fireball_Big, this, GetAimDirection());
 
 		if (Input.IsActionPressed("shoot_arrow") && TryShoot(ProjectileKind.Arrow))
-		{
-			// TODO: spawn the projectile once projectiles exist
-			GD.Print("Shot arrow");
-		}
+			Projectile.Fire(Projectile.Type.Arrow_Big, this, GetAimDirection());
 	}
 
 
