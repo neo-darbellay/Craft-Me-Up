@@ -153,6 +153,34 @@ public partial class PlayerCharacter : CharacterBody2D
 	}
 
 
+	/// <summary>
+	/// The direction of the next shot: the closest enemy if auto aim is on, the cursor otherwise
+	/// </summary>
+	public Vector2 GetAimDirection()
+	{
+		Vector2 target = GetGlobalMousePosition();
+
+		if (GameSettings.AutoAim)
+		{
+			float best = float.MaxValue;
+
+			foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+			{
+				if (node is not Node2D enemy) continue;
+
+				float distance = GlobalPosition.DistanceSquaredTo(enemy.GlobalPosition);
+				if (distance < best)
+				{
+					best = distance;
+					target = enemy.GlobalPosition;   // no enemy = falls back to the cursor
+				}
+			}
+		}
+
+		return (target - GlobalPosition).Normalized();
+	}
+
+
 	private void GetPlayerInput()
 	{
 		Vector2 input = Input.GetVector(
