@@ -40,6 +40,7 @@ public partial class WaveManager : Node
 	private WaveState _state = WaveState.Finished;
 
 	public int CurrentWave { get; private set; } = 1;
+	public int Score { get; private set; }
 
 	private enum WaveState
 	{
@@ -88,6 +89,7 @@ public partial class WaveManager : Node
 		_random.Randomize();
 		_player.Died += StopWaves;
 		_hud.SetWaveNumber(CurrentWave);
+		_hud.SetScore(Score);
 
 		if (_player.Lives <= 0)
 		{
@@ -242,7 +244,7 @@ public partial class WaveManager : Node
 			Enemy enemy = EnemyScene.Instantiate<Enemy>();
 			enemy.CharType = enemyType;
 			enemy.Position = _world.ToLocal(spawnPosition);
-			enemy.Died += _ => OnEnemyDied(enemy);
+			enemy.Died += score => OnEnemyDied(enemy, score);
 			_activeEnemies.Add(enemy);
 			_world.AddChild(enemy);
 		}
@@ -346,9 +348,13 @@ public partial class WaveManager : Node
 	}
 
 
-	private void OnEnemyDied(Enemy enemy)
+	private void OnEnemyDied(Enemy enemy, int score)
 	{
-		_activeEnemies.Remove(enemy);
+		if (!_activeEnemies.Remove(enemy))
+			return;
+
+		Score += score;
+		_hud.SetScore(Score);
 	}
 
 

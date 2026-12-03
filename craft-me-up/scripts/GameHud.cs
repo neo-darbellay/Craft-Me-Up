@@ -11,6 +11,7 @@ public partial class GameHud : CanvasLayer
 
 	private HBoxContainer _healthRow;
 	private Label _waveLabel;
+	private Label _scoreLabel;
 	private PlayerCharacter _player;
 	private Texture2D _fullHeart;
 	private Texture2D _emptyHeart;
@@ -97,13 +98,20 @@ public partial class GameHud : CanvasLayer
 
 		_waveLabel = CreateLabel("WAVE 1");
 		status.AddChild(_waveLabel);
-		status.AddChild(CreateLabel("SCORE 0"));
+		_scoreLabel = CreateLabel("SCORE 0");
+		status.AddChild(_scoreLabel);
 	}
 
 
 	public void SetWaveNumber(int waveNumber)
 	{
 		_waveLabel.Text = $"WAVE {waveNumber}";
+	}
+
+
+	public void SetScore(int score)
+	{
+		_scoreLabel.Text = $"SCORE {score}";
 	}
 
 
