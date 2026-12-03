@@ -45,6 +45,31 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Export]
 	public bool FootstepFadeOut = true;
 
+	[ExportGroup("Aim Indicator")]
+
+	[Export(PropertyHint.Range, "0.1,10,0.1")]
+	public float AimRadiusMultiplier = 2.0f;
+
+	[Export(PropertyHint.Range, "0.1,5,0.1")]
+	public float AimArcWidthMultiplier = 2.0f;
+
+	[Export(PropertyHint.Range, "2,100,1")]
+	public int AimSegments = 24;
+
+	[Export(PropertyHint.Range, "0.1,10,0.1")]
+	public float AimLineWidth = 2.0f;
+
+	[Export]
+	public Color AimColor = Colors.White;
+
+
+	[ExportGroup("Aim Indicator Arrow")]
+
+	[Export(PropertyHint.Range, "1,30,0.5")]
+	public float AimArrowSideLength = 6.0f;
+
+	[Export]
+	public Color AimArrowColor = Colors.White;
 
 	private float _distanceSinceStep = 0.0f;
 	private bool _leftFoot = true;
@@ -82,6 +107,7 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	private Line2D _aimIndicator;
 
+	private Polygon2D _aimArrow;
 
 	public override void _Ready()
 	{
@@ -89,17 +115,95 @@ public partial class PlayerCharacter : CharacterBody2D
 		AddToGroup("player");
 
 		_aimIndicator = GetNodeOrNull<Line2D>("AimIndicator");
+		_aimArrow = GetNodeOrNull<Polygon2D>("AimArrow");
+
+		// Configure the indicator appearance
+		if (_aimIndicator != null)
+		{
+			_aimIndicator.Width = AimLineWidth;
+			_aimIndicator.DefaultColor = AimColor;
+		}
+
+		if (_aimArrow != null)
+		{
+			_aimArrow.Color = AimArrowColor;
+
+			float height = Mathf.Sqrt(3f) / 2f * AimArrowSideLength;
+
+			// Create an equilateral triangle
+			_aimArrow.Polygon = new Vector2[]
+			{
+			new Vector2(height * 2f / 3f, 0),
+			new Vector2(-height / 3f, -AimArrowSideLength / 2f),
+			new Vector2(-height / 3f, AimArrowSideLength / 2f)
+			};
+		}
 	}
 
 
 	// Shows where the next shot will go
 	public override void _Process(double delta)
 	{
-		if (_aimIndicator == null)
+		if (_aimIndicator == null || _aimArrow == null)
 			return;
 
-		_aimIndicator.Visible = Lives > 0;
-		_aimIndicator.Points = new[] { Vector2.Zero, GetAimDirection() * 48f };
+		bool visible = Lives > 0;
+
+		_aimIndicator.Visible = visible;
+		_aimArrow.Visible = visible;
+
+		if (!visible)
+			return;
+
+		CollisionShape2D collision =
+			GetNode<CollisionShape2D>("CollisionShape2D");
+
+		if (collision.Shape is not RectangleShape2D rectangle)
+			return;
+
+		// Calculate the circle dimensions
+		float playerWidth = rectangle.Size.X;
+		float radius = playerWidth * AimRadiusMultiplier;
+
+		// Calculate the distance between the arc endpoints
+		float chordWidth = playerWidth * AimArcWidthMultiplier;
+
+		// Prevent invalid arcs
+		chordWidth = Mathf.Min(chordWidth, radius * 2f);
+
+		// Calculate the angle covered by the arc
+		float halfAngle = Mathf.Asin(chordWidth / (2f * radius));
+
+		// Get the aiming direction
+		Vector2 direction = (
+			ToLocal(GlobalPosition + GetAimDirection())
+			- ToLocal(GlobalPosition)
+		).Normalized();
+
+		float angle = direction.Angle();
+
+		// Generate the arc
+		Vector2[] points = new Vector2[AimSegments + 1];
+
+		for (int i = 0; i <= AimSegments; i++)
+		{
+			float currentAngle =
+				angle - halfAngle
+				+ (2f * halfAngle * i / AimSegments);
+
+			points[i] = new Vector2(
+				Mathf.Cos(currentAngle),
+				Mathf.Sin(currentAngle)
+			) * radius;
+		}
+
+		_aimIndicator.Points = points;
+
+		// Position the triangle's base at the arc's midpoint
+		float arrowHeight = Mathf.Sqrt(3f) / 2f * AimArrowSideLength;
+
+		_aimArrow.Position = direction * (radius + arrowHeight / 3f);
+		_aimArrow.Rotation = angle;
 	}
 
 
@@ -199,7 +303,7 @@ public partial class PlayerCharacter : CharacterBody2D
 			"ui_left",
 			"ui_right",
 			"ui_up",
-            "ui_down"
+			"ui_down"
 		);
 
 		Velocity = input * BaseSpeed;

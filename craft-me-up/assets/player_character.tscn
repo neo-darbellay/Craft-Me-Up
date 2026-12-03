@@ -22,6 +22,9 @@ FootOffset = 2.0
 StepBehind = 2.0
 FootstepTexture = ExtResource("3_4akcp")
 FootstepColor = Color(1, 1, 1, 0.39215687)
+AimArcWidthMultiplier = 1.8
+AimLineWidth = 2.5
+AimArrowSideLength = 8.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=535642304]
 shape = SubResource("RectangleShape2D_47utl")
@@ -32,7 +35,7 @@ material = SubResource("CanvasItemMaterial_47utl")
 scale = Vector2(2, 2)
 texture = ExtResource("1_02ohv")
 
-[node name="AimIndicator" type="Line2D" parent="."]
-points = PackedVector2Array(0, 0, 0, 48)
+[node name="AimIndicator" type="Line2D" parent="." unique_id=96654505]
 width = 2.0
-default_color = Color(1, 1, 1, 0.4)
+
+[node name="AimArrow" type="Polygon2D" parent="." unique_id=18858448]
