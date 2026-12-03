@@ -63,6 +63,9 @@ public partial class Enemy : CharacterBody2D
 
 	public override void _Ready()
 	{
+		// Lets the player find the closest enemy for the auto aim
+		AddToGroup("enemies");
+
 		_sprite = GetNode<Sprite2D>("Sprite2D");
 		_collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
@@ -222,7 +225,7 @@ public partial class Enemy : CharacterBody2D
 			if (collision.GetCollider() is PlayerCharacter player)
 			{
 				// The player has priority over obstacles
-				player.Lives -= _damage;
+				player.TakeDamage(_damage);
 				_attackTimer = 0f;
 				return;
 			}
