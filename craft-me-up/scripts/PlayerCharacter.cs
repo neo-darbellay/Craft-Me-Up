@@ -78,10 +78,26 @@ public partial class PlayerCharacter : CharacterBody2D
 	}
 
 
+	private Line2D _aimIndicator;
+
+
 	public override void _Ready()
 	{
 		// Lets enemies find their target
 		AddToGroup("player");
+
+		_aimIndicator = GetNodeOrNull<Line2D>("AimIndicator");
+	}
+
+
+	// Shows where the next shot will go
+	public override void _Process(double delta)
+	{
+		if (_aimIndicator == null)
+			return;
+
+		_aimIndicator.Visible = Lives > 0;
+		_aimIndicator.Points = new[] { Vector2.Zero, GetAimDirection() * 48f };
 	}
 
 

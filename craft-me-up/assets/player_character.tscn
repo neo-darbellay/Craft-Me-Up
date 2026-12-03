@@ -31,3 +31,8 @@ texture_filter = 1
 material = SubResource("CanvasItemMaterial_47utl")
 scale = Vector2(2, 2)
 texture = ExtResource("1_02ohv")
+
+[node name="AimIndicator" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 0, 48)
+width = 2.0
+default_color = Color(1, 1, 1, 0.4)
