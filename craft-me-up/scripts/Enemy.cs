@@ -146,7 +146,7 @@ public partial class Enemy : CharacterBody2D
 
 		// Layer 2 = enemies (the player doesn't collide with them), mask 1 = world + player
 		CollisionLayer = 2;
-		CollisionMask = canCollide ? 1u : 0u;
+		CollisionMask = canCollide ? 1u | 8u : 0u;
 
 		ZIndex = flying ? FlyingZIndex : GroundZIndex;
 

@@ -19,8 +19,8 @@ const OBSTACLES = {
 	"WoodPlanks": { "health": 10, "invincible": false, "collisions": true },
 }
 
-# Physics layer 0 of the obstacles TileSet (layer 1 = world/player, see Enemy.cs)
-const OBSTACLE_COLLISION_LAYER = 1
+# Layer 4 = obstacles, separate from world/player
+const OBSTACLE_COLLISION_LAYER = 8
 
 # Custom data layers added to the obstacles TileSet (read them in C# with GetCustomData)
 const CUSTOM_DATA_HEALTH = "max_health"

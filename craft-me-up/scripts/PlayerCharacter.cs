@@ -111,6 +111,11 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	public override void _Ready()
 	{
+		// Layer 1 = player
+		// Mask 1 = world, mask 4 = obstacles
+		CollisionLayer = 1u;
+		CollisionMask = 1u | 8u;
+
 		// Lets enemies find their target
 		AddToGroup("player");
 

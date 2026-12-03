@@ -120,10 +120,12 @@ public partial class Projectile : CharacterBody2D
 
 		GetNode<CollisionShape2D>("CollisionShape2D").Shape = new CircleShape2D { Radius = size / 2f };
 
-		// Layer 3 = projectiles. Mask 1 = obstacles + player, 2 = enemies.
-		// Player projectiles hit enemies and obstacles, enemy projectiles hit the player and obstacles
+		// Layer 3 = projectiles, mask 1 = world/player, 2 = enemies, 4 = obstacles
 		CollisionLayer = 4;
-		CollisionMask = _shooter is PlayerCharacter ? 1u | 2u : 1u;
+
+		CollisionMask =
+			(_shooter is PlayerCharacter ? 1u | 2u : 1u)
+			| (_stats.HitsObstacles ? 8u : 0u);
 
 		if (IsInstanceValid(_shooter))
 			AddCollisionExceptionWith(_shooter);
