@@ -9,6 +9,7 @@ using System.Linq;
 public partial class Enemy : CharacterBody2D
 {
 	private const float TileSize = 16f;
+	private const float CollisionSizeRatio = 0.75f;
 
 	// Draw order (CanvasItem.ZIndex). The AboveGround layer (leaves) must sit
 	// between the two: z_index = 2 on the AboveGround node in main.tscn.
@@ -185,7 +186,10 @@ public partial class Enemy : CharacterBody2D
 		_sprite.Modulate = visual.Tint;
 
 		// New shape per enemy, so resizing one doesn't resize the others
-		_collisionShape.Shape = new RectangleShape2D { Size = Vector2.One * pixelSize };
+		_collisionShape.Shape = new RectangleShape2D
+		{
+			Size = Vector2.One * pixelSize * CollisionSizeRatio
+		};
 	}
 
 

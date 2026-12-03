@@ -5,6 +5,9 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Signal]
 	public delegate void DiedEventHandler();
 
+	[Signal]
+	public delegate void HealthChangedEventHandler(int lives, int maxLives);
+
 	[ExportGroup("Movement")]
 	[Export(PropertyHint.Range, "0,1000")]
 	public float BaseSpeed = 200f;
@@ -12,6 +15,8 @@ public partial class PlayerCharacter : CharacterBody2D
 	[ExportGroup("Character")]
 	[Export]
 	public int Lives = 10;
+
+	public int MaxLives { get; private set; }
 
 	[Export]
 	public Type CharType = Type.Player;
@@ -111,6 +116,9 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	public override void _Ready()
 	{
+		Lives = Mathf.Max(0, Lives);
+		MaxLives = Lives;
+
 		// Layer 1 = player
 		// Mask 1 = world, mask 4 = obstacles
 		CollisionLayer = 1u;
@@ -264,10 +272,11 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	public void TakeDamage(int amount)
 	{
-		if (Lives <= 0)
+		if (Lives <= 0 || amount <= 0)
 			return;
 
-		Lives -= amount;
+		Lives = Mathf.Max(0, Lives - amount);
+		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
 
 		if (Lives <= 0)
 			EmitSignal(SignalName.Died);

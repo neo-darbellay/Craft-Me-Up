@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://ddpat5aru2dde" path="res://sprites/Character_Zombie.png" id="2_2fdgs"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
-size = Vector2(16, 16)
+size = Vector2(15, 15)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_enemy"]
 light_mode = 1

@@ -43,25 +43,6 @@ public partial class MainMenu : Control
 			GameSettings.Save();
 		};
 
-		// Map size: one toggle button per GameSettings.MapSizeOption, in the same order
-		// (the selected one is shown in green by the menu's theme)
-		var container = GetNode<Control>("%MapSizeButtons");
-
-		for (int i = 0; i < container.GetChildCount(); i++)
-		{
-			int index = i;
-			Button button = container.GetChild<Button>(i);
-
-			button.ButtonPressed = index == (int)GameSettings.MapSize;
-			button.Toggled += on =>
-			{
-				if (!on) return;
-
-				GameSettings.MapSize = (GameSettings.MapSizeOption)index;
-				GameSettings.Save();
-			};
-		}
-
 		ShowSettings(false);
 
 		// Starting the game is the default choice when the menu opens

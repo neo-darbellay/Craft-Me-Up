@@ -102,8 +102,6 @@ Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_card")
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_mapsize"]
-
 [node name="MainMenu" type="Control" unique_id=339619065]
 layout_mode = 3
 anchors_preset = 15
@@ -228,45 +226,6 @@ text = "Auto aim"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
-
-[node name="MapSizeLabel" type="Label" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid" unique_id=1053281287]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Map size"
-
-[node name="MapSizeButtons" type="HBoxContainer" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid" unique_id=115658672]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="SmallButton" type="Button" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid/MapSizeButtons" unique_id=1675442949]
-custom_minimum_size = Vector2(96, 44)
-layout_mode = 2
-toggle_mode = true
-button_group = SubResource("ButtonGroup_mapsize")
-text = "Small"
-
-[node name="NormalButton" type="Button" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid/MapSizeButtons" unique_id=1328170705]
-custom_minimum_size = Vector2(96, 44)
-layout_mode = 2
-toggle_mode = true
-button_group = SubResource("ButtonGroup_mapsize")
-text = "Normal"
-
-[node name="MediumButton" type="Button" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid/MapSizeButtons" unique_id=1816343751]
-custom_minimum_size = Vector2(96, 44)
-layout_mode = 2
-toggle_mode = true
-button_group = SubResource("ButtonGroup_mapsize")
-text = "Medium"
-
-[node name="LargeButton" type="Button" parent="SettingsPanel/SettingsCard/SettingsList/SettingsGrid/MapSizeButtons" unique_id=162906370]
-custom_minimum_size = Vector2(96, 44)
-layout_mode = 2
-toggle_mode = true
-button_group = SubResource("ButtonGroup_mapsize")
-text = "Large"
 
 [node name="DoneButton" type="Button" parent="SettingsPanel/SettingsCard/SettingsList" unique_id=2009409304]
 unique_name_in_owner = true
