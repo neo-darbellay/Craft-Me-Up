@@ -47,20 +47,19 @@ jobs:
 
       - name: Locate Godot
         run: |
-          # "godot" on PATH is a symlink to the GUI exe, which detaches from the shell
-          # (returns immediately, no logs). Use the *_console.exe build so steps wait.
-          $link = (Get-Command godot -ErrorAction Stop).Source
-          $target = (Get-Item $link).Target
-          if (-not $target) { $target = $link }
-          $console = $target -replace '\.exe$', '_console.exe'
-          if (-not (Test-Path $console)) { throw "Console Godot not found: $console" }
+          # The "godot" symlink on PATH points at the GUI exe, which detaches from the shell
+          # (returns instantly, no logs, no exit code). Use the console exe directly.
+          $console = Get-ChildItem "$HOME/godot" -Recurse -Filter "*_console.exe" |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $console) { throw "Godot console executable not found under $HOME/godot" }
           "GODOT_BIN=$console" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Using $console"
           & $console --version
 
       - name: Import project
         run: |
-          & $env:GODOT_BIN --headless --path "$env:PROJECT_DIR" --editor --import --quit
-          # Godot may exit non-zero on first import quirks; the export step is the real check
+          & $env:GODOT_BIN --headless --path "$env:PROJECT_DIR" --import
+          Write-Host "Import exit code: $LASTEXITCODE"
 
       - name: Build C# project
         working-directory: craft-me-up
@@ -74,6 +73,7 @@ jobs:
             --path "$env:PROJECT_DIR" `
             --export-release "Windows Desktop" `
             "$env:EXPORT_DIR/CraftMeUp.exe"
+          Write-Host "Export exit code: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
 
           if (-not (Test-Path "$env:PROJECT_DIR/$env:EXPORT_DIR/CraftMeUp.exe")) {
