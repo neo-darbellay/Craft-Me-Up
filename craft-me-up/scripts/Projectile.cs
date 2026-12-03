@@ -32,20 +32,26 @@ public partial class Projectile : CharacterBody2D
 	// Used if the shooter's size can't be read
 	private const float DefaultShooterSize = 16f;
 
-	// Texture name, damage, speed (1 = the player's speed), size (1 = the shooter's size)
-	// and whether it collides with obstacles. Same values as the C# version.
+	// The direction the arrow texture points to: the top-right corner (-45 degrees).
+	// The other textures have no direction, so they are simply turned along with the shot (0 degrees).
+	private const float ArrowFacingAngle = -Mathf.Pi / 4f;
+
+	// Texture name, damage, speed (1 = the player's speed), size (1 = the shooter's size),
+	// whether it collides with obstacles and the direction its texture points to.
+	// Same values as the C# version.
 	private readonly record struct Stats(
 		string Texture,
 		int Damage,
 		float Speed,
 		float Size,
-		bool HitsObstacles);
+		bool HitsObstacles,
+		float FacingAngle = 0f);
 
 	private static readonly Dictionary<Type, Stats> StatsByType = new()
 	{
-		{ Type.Arrow_Small,    new Stats("Arrow",          1, 2f,    1f,    true) },
-		{ Type.Arrow_Big,      new Stats("Arrow",          2, 3f,    1f,    true) },
-		{ Type.Arrow_Jockey,   new Stats("Arrow",          2, 1.8f,  0.5f,  true) },
+		{ Type.Arrow_Small,    new Stats("Arrow",          1, 2f,    1f,    true, ArrowFacingAngle) },
+		{ Type.Arrow_Big,      new Stats("Arrow",          2, 3f,    1f,    true, ArrowFacingAngle) },
+		{ Type.Arrow_Jockey,   new Stats("Arrow",          2, 1.8f,  0.5f,  true, ArrowFacingAngle) },
 		{ Type.Fireball_Small, new Stats("Fireball",       2, 0.75f, 1f,    true) },
 		{ Type.Fireball_Big,   new Stats("Fireball",       5, 1f,    1f,    true) },
 		{ Type.WitherSkull,    new Stats("WitherSkull",    3, 1f,    0.25f, true) },
@@ -100,8 +106,8 @@ public partial class Projectile : CharacterBody2D
 
 		_velocity = _direction * speed;
 
-		// The sprite faces upwards
-		Rotation = _direction.Angle() + Mathf.Pi / 2f;
+		// Turn the texture so it follows where the projectile goes
+		Rotation = _direction.Angle() - _stats.FacingAngle;
 
 		// The projectile's size depends on the shooter's size, whatever the texture's resolution
 		float size = GetShooterSize() * _stats.Size;
