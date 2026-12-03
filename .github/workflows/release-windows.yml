@@ -7,6 +7,11 @@ on:
         description: "Title of the GitHub release"
         required: true
         type: string
+      tag_name:
+        description: "Tag name (e.g. v3.0). Leave empty for release-<run number>"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -42,15 +47,20 @@ jobs:
 
       - name: Locate Godot
         run: |
-          # setup-godot puts "godot"/"godot4" on PATH; it does not set a GODOT4 env var
-          $godot = (Get-Command godot4, godot -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-          if (-not $godot) { throw "Godot executable not found on PATH" }
-          "GODOT_BIN=$godot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          & $godot --version
+          # "godot" on PATH is a symlink to the GUI exe, which detaches from the shell
+          # (returns immediately, no logs). Use the *_console.exe build so steps wait.
+          $link = (Get-Command godot -ErrorAction Stop).Source
+          $target = (Get-Item $link).Target
+          if (-not $target) { $target = $link }
+          $console = $target -replace '\.exe$', '_console.exe'
+          if (-not (Test-Path $console)) { throw "Console Godot not found: $console" }
+          "GODOT_BIN=$console" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $console --version
 
       - name: Import project
         run: |
-          & $env:GODOT_BIN --headless --path "$env:PROJECT_DIR" --editor --import
+          & $env:GODOT_BIN --headless --path "$env:PROJECT_DIR" --editor --import --quit
+          # Godot may exit non-zero on first import quirks; the export step is the real check
 
       - name: Build C# project
         working-directory: craft-me-up
@@ -64,6 +74,12 @@ jobs:
             --path "$env:PROJECT_DIR" `
             --export-release "Windows Desktop" `
             "$env:EXPORT_DIR/CraftMeUp.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Godot export failed with exit code $LASTEXITCODE" }
+
+          if (-not (Test-Path "$env:PROJECT_DIR/$env:EXPORT_DIR/CraftMeUp.exe")) {
+            throw "Export produced no CraftMeUp.exe"
+          }
+          Get-ChildItem "$env:PROJECT_DIR/$env:EXPORT_DIR" -Recurse | Select-Object FullName, Length
 
       - name: Package Windows build
         run: |
@@ -75,7 +91,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: release-${{ github.run_number }}
+          tag_name: ${{ inputs.tag_name != '' && inputs.tag_name || format('release-{0}', github.run_number) }}
           name: ${{ inputs.release_title }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
