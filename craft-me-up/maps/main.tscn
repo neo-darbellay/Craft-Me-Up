@@ -8,6 +8,7 @@
 [ext_resource type="TileSet" uid="uid://3i48sn767500" path="res://assets/tilesets/AboveGround_Tileset.tres" id="5_3oufs"]
 [ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="6_mg60w"]
 [ext_resource type="Script" path="res://scripts/PauseMenu.cs" id="9_pause"]
+[ext_resource type="Script" path="res://scripts/FollowCamera.cs" id="10_camera"]
 
 [node name="World" type="Node2D" unique_id=1099094845]
 
@@ -64,3 +65,6 @@ CharType = 9
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1500000001]
 script = ExtResource("9_pause")
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1500000002]
+script = ExtResource("10_camera")
