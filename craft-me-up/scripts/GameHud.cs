@@ -10,6 +10,7 @@ public partial class GameHud : CanvasLayer
 	private readonly List<TextureRect> _hearts = new();
 
 	private HBoxContainer _healthRow;
+	private Label _waveLabel;
 	private PlayerCharacter _player;
 	private Texture2D _fullHeart;
 	private Texture2D _emptyHeart;
@@ -94,8 +95,15 @@ public partial class GameHud : CanvasLayer
 		status.AddThemeConstantOverride("separation", 4);
 		statusPanel.AddChild(status);
 
-		status.AddChild(CreateLabel("WAVE 1"));
+		_waveLabel = CreateLabel("WAVE 1");
+		status.AddChild(_waveLabel);
 		status.AddChild(CreateLabel("SCORE 0"));
+	}
+
+
+	public void SetWaveNumber(int waveNumber)
+	{
+		_waveLabel.Text = $"WAVE {waveNumber}";
 	}
 
 

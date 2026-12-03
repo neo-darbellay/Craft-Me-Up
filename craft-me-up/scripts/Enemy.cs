@@ -55,18 +55,19 @@ public partial class Enemy : CharacterBody2D
 	{
 		{ PlayerCharacter.Type.Zombie,         ("Zombie",        1f,   Colors.White) },
 		{ PlayerCharacter.Type.Skeleton,       ("Skeleton",      1f,   Colors.White) },
-		{ PlayerCharacter.Type.Baby_Zombie,    ("Zombie",        0.5f, Colors.White) },
+		{ PlayerCharacter.Type.Baby_Zombie,    ("Zombie",        0.75f, Colors.White) },
 		{ PlayerCharacter.Type.Blaze,          ("Blaze",         1f,   Colors.White) },
 		{ PlayerCharacter.Type.Zombie_Pigman,  ("Zombie_Pigman", 1f,   Colors.White) },
 		{ PlayerCharacter.Type.SpiderJockey,   ("SpiderJockey",  2f,   Colors.White) },
-		{ PlayerCharacter.Type.WitherSkeleton, ("Skeleton",      1f,   new Color(0.25f, 0.25f, 0.25f)) },
-		{ PlayerCharacter.Type.Wither,         ("Wither",        2f,   Colors.White) },
-		{ PlayerCharacter.Type.Dragon,         ("Dragon",        3f,   Colors.White) },
+		{ PlayerCharacter.Type.WitherSkeleton, ("Skeleton",      1.5f, new Color(0.25f, 0.25f, 0.25f)) },
+		{ PlayerCharacter.Type.Wither,         ("Wither",        6f,   Colors.White) },
+		{ PlayerCharacter.Type.Dragon,         ("Dragon",        8f,   Colors.White) },
 	};
 
 	private static readonly List<(PlayerCharacter.Type Type, string Name, string BarColor)> BossTypes = new()
 	{
 		(PlayerCharacter.Type.SpiderJockey, "Spider Jockey", "green"),
+		(PlayerCharacter.Type.WitherSkeleton, "Wither Skeleton", "white"),
 		(PlayerCharacter.Type.Wither, "Wither", "red"),
 		(PlayerCharacter.Type.Dragon, "Ender Dragon", "purple")
 	};

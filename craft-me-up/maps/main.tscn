@@ -10,6 +10,8 @@
 [ext_resource type="Script" uid="uid://csey3hjqiyser" path="res://scripts/FollowCamera.cs" id="10_camera"]
 [ext_resource type="Script" uid="uid://bqqtclo020nmk" path="res://scripts/WorldGenerator.cs" id="11_generator"]
 [ext_resource type="Script" uid="uid://cv183oy7if2v5" path="res://scripts/GameHud.cs" id="12_gamehud"]
+[ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="13_enemy"]
+[ext_resource type="Script" uid="uid://dtqbcw0ok1qjs" path="res://scripts/WaveManager.cs" id="14_wavemanager"]
 
 [node name="World" type="Node2D" unique_id=1099094845]
 
@@ -41,3 +43,7 @@ script = ExtResource("10_camera")
 
 [node name="GameHud" type="CanvasLayer" parent="." unique_id=1500000003]
 script = ExtResource("12_gamehud")
+
+[node name="WaveManager" type="Node" parent="." unique_id=1500000004]
+script = ExtResource("14_wavemanager")
+EnemyScene = ExtResource("13_enemy")
