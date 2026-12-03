@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// An enemy that chases the player (and shoots if its type allows it).
@@ -26,6 +27,7 @@ public partial class Enemy : CharacterBody2D
 	public PlayerCharacter Target;
 
 	public int Lives { get; private set; }
+	public int MaxLives { get; private set; }
 
 	/// <summary>The score given when the enemy dies</summary>
 	public int ScoreValue { get; private set; }
@@ -61,6 +63,14 @@ public partial class Enemy : CharacterBody2D
 		{ PlayerCharacter.Type.Dragon,         ("Dragon",        3f,   Colors.White) },
 	};
 
+	private static readonly List<(PlayerCharacter.Type Type, string Name, string BarColor)> BossTypes = new()
+	{
+		(PlayerCharacter.Type.SpiderJockey, "Spider Jockey", "green"),
+		(PlayerCharacter.Type.Wither, "Wither", "red"),
+		(PlayerCharacter.Type.Dragon, "Ender Dragon", "purple")
+	};
+
+	public bool IsBoss => BossTypes.Exists(boss => boss.Type == CharType);
 
 	public override void _Ready()
 	{
@@ -73,6 +83,16 @@ public partial class Enemy : CharacterBody2D
 		Target ??= GetTree().GetFirstNodeInGroup("player") as PlayerCharacter;
 
 		ApplyType();
+
+		if (IsBoss)
+		{
+			var boss = BossTypes.Find(b => b.Type == CharType);
+
+			BossBarManager manager =
+				GetTree().GetFirstNodeInGroup("boss_bar_manager") as BossBarManager;
+
+			manager?.RegisterBoss(this, boss.Name, MaxLives, boss.BarColor);
+		}
 	}
 
 
@@ -138,6 +158,7 @@ public partial class Enemy : CharacterBody2D
 		Projectile.Type? projectile = null, float? maxDistanceInTiles = null, int damage = 1)
 	{
 		Lives = lives;
+		MaxLives = lives;
 		_speedMultiplier = speed;
 		ScoreValue = score;
 		_attackCooldown = cooldown;
@@ -253,8 +274,24 @@ public partial class Enemy : CharacterBody2D
 
 		Lives -= amount;
 
+		if (IsBoss)
+		{
+			BossBarManager manager =
+				GetTree().GetFirstNodeInGroup("boss_bar_manager") as BossBarManager;
+
+			manager?.UpdateBossHealth(this, Lives);
+		}
+
 		if (Lives <= 0)
 		{
+			if (IsBoss)
+			{
+				BossBarManager manager =
+					GetTree().GetFirstNodeInGroup("boss_bar_manager") as BossBarManager;
+
+				manager?.RemoveBoss(this);
+			}
+
 			EmitSignal(SignalName.Died, ScoreValue);
 			QueueFree();
 		}
