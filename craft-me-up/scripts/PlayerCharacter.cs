@@ -2,6 +2,9 @@ using Godot;
 
 public partial class PlayerCharacter : CharacterBody2D
 {
+	[Signal]
+	public delegate void DiedEventHandler();
+
 	[ExportGroup("Movement")]
 	[Export(PropertyHint.Range, "0,1000")]
 	public float BaseSpeed = 200f;
@@ -135,6 +138,18 @@ public partial class PlayerCharacter : CharacterBody2D
 			// TODO: spawn the projectile once projectiles exist
 			GD.Print("Shot arrow");
 		}
+	}
+
+
+	public void TakeDamage(int amount)
+	{
+		if (Lives <= 0)
+			return;
+
+		Lives -= amount;
+
+		if (Lives <= 0)
+			EmitSignal(SignalName.Died);
 	}
 
 
