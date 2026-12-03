@@ -52,8 +52,10 @@ public partial class PlayerCharacter : CharacterBody2D
 	private float _arrowCooldownTimer = 0.0f;
 	private float _fireballCooldownTimer = 0.0f;
 
-	private float _arrowCooldown = 1.5f;
-	private float _fireballCooldown = 4.5f;
+	// Same cooldowns (in seconds) as the C# version: 1.5 and 4.5 divided by the
+	// normal game speed (256), times 60
+	private float _arrowCooldown = 1.5f / 256f * 60f;
+	private float _fireballCooldown = 4.5f / 256f * 60f;
 
 
 	public enum ProjectileKind
