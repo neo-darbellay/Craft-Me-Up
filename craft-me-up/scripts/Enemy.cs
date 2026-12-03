@@ -36,6 +36,7 @@ public partial class Enemy : CharacterBody2D
 	// Speed relative to the player's BaseSpeed
 	private float _speedMultiplier = 1f;
 	private bool _shoots;
+	private Projectile.Type _projectileType;
 	private int _damage = 1;
 
 	// Seconds between two attacks
@@ -89,19 +90,19 @@ public partial class Enemy : CharacterBody2D
 				Setup(lives: 10, speed: 0.4f, score: 1, cooldown: 1.0f);
 				break;
 			case PlayerCharacter.Type.Skeleton:
-				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, shoots: true, maxDistanceInTiles: 6);
+				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Small, maxDistanceInTiles: 6);
 				break;
 			case PlayerCharacter.Type.Baby_Zombie:
 				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f);
 				break;
 			case PlayerCharacter.Type.Blaze:
-				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, shoots: true, maxDistanceInTiles: 9);
+				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, projectile: Projectile.Type.Fireball_Small, maxDistanceInTiles: 9);
 				break;
 			case PlayerCharacter.Type.Zombie_Pigman:
 				Setup(lives: 20, speed: 0.2f, score: 5, cooldown: 1.6f);
 				break;
 			case PlayerCharacter.Type.SpiderJockey:
-				Setup(lives: 25, speed: 0.75f, score: 20, cooldown: 1.4f, shoots: true);
+				Setup(lives: 25, speed: 0.75f, score: 20, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Jockey);
 				canCollide = false;
 				flying = true;
 				break;
@@ -109,12 +110,12 @@ public partial class Enemy : CharacterBody2D
 				Setup(lives: 35, speed: 0.5f, score: 50, cooldown: 1.0f, damage: 3);
 				break;
 			case PlayerCharacter.Type.Wither:
-				Setup(lives: 50, speed: 0.2f, score: 100, cooldown: 0.9f, shoots: true);
+				Setup(lives: 50, speed: 0.2f, score: 100, cooldown: 0.9f, projectile: Projectile.Type.WitherSkull);
 				canCollide = false;
 				flying = true;
 				break;
 			case PlayerCharacter.Type.Dragon:
-				Setup(lives: 100, speed: 0.5f, score: 250, cooldown: 2.3f, shoots: true);
+				Setup(lives: 100, speed: 0.5f, score: 250, cooldown: 2.3f, projectile: Projectile.Type.DragonFireball);
 				canCollide = false;
 				flying = true;
 				break;
@@ -134,13 +135,14 @@ public partial class Enemy : CharacterBody2D
 
 
 	private void Setup(int lives, float speed, int score, float cooldown,
-		bool shoots = false, float? maxDistanceInTiles = null, int damage = 1)
+		Projectile.Type? projectile = null, float? maxDistanceInTiles = null, int damage = 1)
 	{
 		Lives = lives;
 		_speedMultiplier = speed;
 		ScoreValue = score;
 		_attackCooldown = cooldown;
-		_shoots = shoots;
+		_shoots = projectile.HasValue;
+		_projectileType = projectile ?? default;
 		_damage = damage;
 		MaxDistance = maxDistanceInTiles * TileSize;
 	}
@@ -203,8 +205,7 @@ public partial class Enemy : CharacterBody2D
 		if (_attackTimer < _attackCooldown || Target.Lives <= 0)
 			return;
 
-		// TODO: spawn the projectile once projectiles exist
-		GD.Print("Shot");
+		Projectile.Fire(_projectileType, this, Target.GlobalPosition - GlobalPosition);
 
 		_attackTimer = 0f;
 	}
