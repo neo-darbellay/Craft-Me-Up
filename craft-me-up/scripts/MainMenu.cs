@@ -74,6 +74,9 @@ public partial class MainMenu : Control
 		UpdateWorld();
 		Resized += UpdateWorld;
 
+		// Enemies vs a bot that dodges everything, as the menu's background show
+		AddChild(new MenuDemo());
+
 		// Starting the game is the default choice when the menu opens
 		_playButton.GrabFocus();
 	}

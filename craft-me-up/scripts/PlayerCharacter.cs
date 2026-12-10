@@ -18,6 +18,16 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	public int MaxLives { get; private set; }
 
+	/// <summary>
+	/// True for a character driven by code (the menu's demo bot): it ignores the keyboard and
+	/// the mouse, moves with BotMove, shoots with BotShootArrow / BotShootFireball and always
+	/// aims at the closest enemy (aim assist), whatever the game settings say.
+	/// </summary>
+	public bool IsBot;
+	public Vector2 BotMove;
+	public bool BotShootArrow;
+	public bool BotShootFireball;
+
 	[Export]
 	public Type CharType = Type.Player;
 
@@ -262,10 +272,13 @@ public partial class PlayerCharacter : CharacterBody2D
 	// Q = fireball, E = arrow (hold to keep shooting, the cooldowns limit the rate)
 	private void HandleShootInput()
 	{
-		if (Input.IsActionPressed("shoot_fireball") && TryShoot(ProjectileKind.Fireball))
+		bool fireball = IsBot ? BotShootFireball : Input.IsActionPressed("shoot_fireball");
+		bool arrow = IsBot ? BotShootArrow : Input.IsActionPressed("shoot_arrow");
+
+		if (fireball && TryShoot(ProjectileKind.Fireball))
 			Projectile.Fire(Projectile.Type.Fireball_Big, this, GetAimDirection());
 
-		if (Input.IsActionPressed("shoot_arrow") && TryShoot(ProjectileKind.Arrow))
+		if (arrow && TryShoot(ProjectileKind.Arrow))
 			Projectile.Fire(Projectile.Type.Arrow_Big, this, GetAimDirection());
 	}
 
@@ -313,9 +326,12 @@ public partial class PlayerCharacter : CharacterBody2D
 	/// </summary>
 	public Vector2 GetAimDirection()
 	{
-		Vector2 target = GetGlobalMousePosition();
+		// No cursor for a bot: with no enemy around it looks where it walks
+		Vector2 target = IsBot
+			? GlobalPosition + (BotMove.LengthSquared() > 0.01f ? BotMove : Vector2.Right)
+			: GetGlobalMousePosition();
 
-		if (GameSettings.AutoAim)
+		if (IsBot || GameSettings.AutoAim)
 		{
 			float best = float.MaxValue;
 
@@ -338,12 +354,14 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	private void GetPlayerInput()
 	{
-		Vector2 input = Input.GetVector(
-			"ui_left",
-			"ui_right",
-			"ui_up",
-			"ui_down"
-		);
+		Vector2 input = IsBot
+			? BotMove.LimitLength(1f)
+			: Input.GetVector(
+				"ui_left",
+				"ui_right",
+				"ui_up",
+				"ui_down"
+			);
 
 		Velocity = input * BaseSpeed;
 	}

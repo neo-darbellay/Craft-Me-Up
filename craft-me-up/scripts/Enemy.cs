@@ -27,6 +27,13 @@ public partial class Enemy : CharacterBody2D
 	[Export]
 	public PlayerCharacter Target;
 
+	/// <summary>
+	/// Set by the menu show: the enemy walks around ForbiddenArea (the menu card) and
+	/// stays inside StayInside (the visible screen)
+	/// </summary>
+	public Rect2? ForbiddenArea;
+	public Rect2? StayInside;
+
 	public int Lives { get; private set; }
 	public int MaxLives { get; private set; }
 
@@ -217,12 +224,70 @@ public partial class Enemy : CharacterBody2D
 			? toTarget / distance * Target.BaseSpeed * _speedMultiplier * direction
 			: Vector2.Zero;
 
+		ConstrainVelocity();
+
 		MoveAndSlide();
 
 		if (_shoots)
 			TryShoot();
 		else
 			TryMeleeAttack();
+	}
+
+
+	/// <summary>Keeps the enemy on screen and out of ForbiddenArea (both optional)</summary>
+	private void ConstrainVelocity()
+	{
+		Vector2 position = GlobalPosition;
+		Vector2 velocity = Velocity;
+		float speed = velocity.Length();
+
+		if (StayInside is Rect2 inside)
+		{
+			if ((position.X <= inside.Position.X && velocity.X < 0f) ||
+				(position.X >= inside.End.X && velocity.X > 0f))
+				velocity.X = 0f;
+
+			if ((position.Y <= inside.Position.Y && velocity.Y < 0f) ||
+				(position.Y >= inside.End.Y && velocity.Y > 0f))
+				velocity.Y = 0f;
+		}
+
+		if (ForbiddenArea is Rect2 area && (area.HasPoint(position) || area.HasPoint(position + velocity * 0.3f)))
+		{
+			Vector2 fromCenter = position - area.GetCenter();
+			Vector2 half = area.Size / 2f;
+			bool leaveSideways = half.X - Mathf.Abs(fromCenter.X) < half.Y - Mathf.Abs(fromCenter.Y);
+
+			// Normal of the closest side, and the direction along that side
+			Vector2 normal = leaveSideways
+				? new Vector2(fromCenter.X >= 0f ? 1f : -1f, 0f)
+				: new Vector2(0f, fromCenter.Y >= 0f ? 1f : -1f);
+			Vector2 along = leaveSideways ? Vector2.Down : Vector2.Right;
+
+			if (area.HasPoint(position))
+			{
+				// Already behind the menu: get out
+				velocity = normal * Mathf.Max(speed, 60f);
+			}
+			else
+			{
+				// Slide along the side instead of going through it
+				float into = velocity.Dot(normal);
+				if (into < 0f)
+					velocity -= normal * into;
+
+				// Nothing left to slide with: go around, on the side of the target
+				if (velocity.Length() < speed * 0.3f)
+				{
+					float toTarget = (Target.GlobalPosition - position).Dot(along);
+					float side = Mathf.Abs(toTarget) > 1f ? Mathf.Sign(toTarget) : (fromCenter.Dot(along) >= 0f ? 1f : -1f);
+					velocity = along * side * Mathf.Max(speed, 60f);
+				}
+			}
+		}
+
+		Velocity = velocity;
 	}
 
 

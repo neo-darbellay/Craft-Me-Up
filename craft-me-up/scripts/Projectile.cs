@@ -72,6 +72,11 @@ public partial class Projectile : CharacterBody2D
 
 	public int Damage => _stats.Damage;
 
+	/// <summary>Current velocity in px/s (used by the menu bot to dodge)</summary>
+	public Vector2 TravelVelocity => _velocity;
+
+	public bool FromPlayer => _shooter is PlayerCharacter;
+
 
 	/// <summary>
 	/// Shoots a projectile from the shooter's position
