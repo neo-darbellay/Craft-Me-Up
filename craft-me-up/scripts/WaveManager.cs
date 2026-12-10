@@ -284,7 +284,7 @@ public partial class WaveManager : Node
 			Enemy enemy = EnemyScene.Instantiate<Enemy>();
 			enemy.CharType = enemyType;
 			enemy.Position = _world.ToLocal(spawnPosition);
-			enemy.Died += score => OnEnemyDied(enemy, score);
+			enemy.Died += (score, coins) => OnEnemyDied(enemy, score, coins);
 			_activeEnemies.Add(enemy);
 			_world.AddChild(enemy);
 		}
@@ -394,7 +394,7 @@ public partial class WaveManager : Node
 	}
 
 
-	private void OnEnemyDied(Enemy enemy, int score)
+	private void OnEnemyDied(Enemy enemy, int score, int coins)
 	{
 		if (!_activeEnemies.Remove(enemy))
 			return;
@@ -404,6 +404,7 @@ public partial class WaveManager : Node
 
 		Score += score;
 		_hud.SetScore(Score);
+		_player.AddCoins(coins);
 		UpdateEnemiesRemaining();
 	}
 }

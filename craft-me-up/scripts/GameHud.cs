@@ -13,6 +13,7 @@ public partial class GameHud : CanvasLayer
 	private Label _waveLabel;
 	private Label _scoreLabel;
 	private Label _enemiesLabel;
+	private Label _coinsLabel;
 	private PlayerCharacter _player;
 	private Texture2D _fullHeart;
 	private Texture2D _emptyHeart;
@@ -40,6 +41,7 @@ public partial class GameHud : CanvasLayer
 
 		BuildUi();
 		_player.HealthChanged += UpdateHealth;
+		_player.CoinsChanged += coins => _coinsLabel.Text = $"COINS {coins}";
 		UpdateHealth(_player.Lives, _player.MaxLives);
 	}
 
@@ -101,6 +103,8 @@ public partial class GameHud : CanvasLayer
 		status.AddChild(_waveLabel);
 		_scoreLabel = CreateLabel("SCORE 0");
 		status.AddChild(_scoreLabel);
+		_coinsLabel = CreateLabel("COINS 0");
+		status.AddChild(_coinsLabel);
 		_enemiesLabel = CreateLabel("ENEMIES REMAINING 0");
 		status.AddChild(_enemiesLabel);
 	}

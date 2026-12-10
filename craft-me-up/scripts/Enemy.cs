@@ -17,7 +17,7 @@ public partial class Enemy : CharacterBody2D
 	private const int FlyingZIndex = 3;   // over the leaves
 
 	[Signal]
-	public delegate void DiedEventHandler(int score);
+	public delegate void DiedEventHandler(int score, int coins);
 
 	[ExportGroup("Character")]
 	[Export]
@@ -60,6 +60,12 @@ public partial class Enemy : CharacterBody2D
 
 	public int Lives { get; private set; }
 	public int MaxLives { get; private set; }
+
+	/// <summary>One possible coin drop the amount of coins you get if the player gets lucky</summary>
+	public readonly record struct CoinDrop(int Amount, int Chance);
+
+	/// <summary>The possible coin drops</summary>
+	public IReadOnlyList<CoinDrop> CoinDropChances { get; private set; } = [];
 
 	/// <summary>The score given when the enemy dies</summary>
 	public int ScoreValue { get; private set; }
@@ -165,35 +171,35 @@ public partial class Enemy : CharacterBody2D
 		switch (CharType)
 		{
 			case PlayerCharacter.Type.Zombie:
-				Setup(lives: 10, speed: 0.4f, score: 1, cooldown: 1.0f);
+				Setup(lives: 10, speed: 0.4f, score: 1, cooldown: 1.0f, coins: [new(1, 40)]);
 				break;
 			case PlayerCharacter.Type.Skeleton:
-				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Small, maxDistanceInTiles: 6);
+				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Small, maxDistanceInTiles: 6, coins: [new(1, 40), new(2, 15)]);
 				break;
 			case PlayerCharacter.Type.Baby_Zombie:
-				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f);
+				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f, coins: [new(1, 30), new(2, 10)]);
 				break;
 			case PlayerCharacter.Type.Blaze:
-				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, projectile: Projectile.Type.Fireball_Small, maxDistanceInTiles: 9);
+				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, projectile: Projectile.Type.Fireball_Small, maxDistanceInTiles: 9, coins: [new(2, 40), new(4, 15)]);
 				break;
 			case PlayerCharacter.Type.Zombie_Pigman:
-				Setup(lives: 20, speed: 0.2f, score: 5, cooldown: 1.6f);
+				Setup(lives: 20, speed: 0.2f, score: 5, cooldown: 1.6f, coins: [new(1, 45), new(3, 20)]);
 				break;
 			case PlayerCharacter.Type.SpiderJockey:
-				Setup(lives: 25, speed: 0.75f, score: 20, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Jockey);
+				Setup(lives: 25, speed: 0.75f, score: 20, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Jockey, coins: [new(10, 70), new(15, 30)]);
 				canCollide = false;
 				flying = true;
 				break;
 			case PlayerCharacter.Type.WitherSkeleton:
-				Setup(lives: 35, speed: 0.5f, score: 50, cooldown: 1.0f, damage: 3);
+				Setup(lives: 35, speed: 0.5f, score: 50, cooldown: 1.0f, damage: 3, coins: [new(15, 70), new(25, 30)]);
 				break;
 			case PlayerCharacter.Type.Wither:
-				Setup(lives: 50, speed: 0.2f, score: 100, cooldown: 0.9f, projectile: Projectile.Type.WitherSkull);
+				Setup(lives: 50, speed: 0.2f, score: 100, cooldown: 0.9f, projectile: Projectile.Type.WitherSkull, coins: [new(40, 70), new(60, 30)]);
 				canCollide = false;
 				flying = true;
 				break;
 			case PlayerCharacter.Type.Dragon:
-				Setup(lives: 100, speed: 0.5f, score: 250, cooldown: 2.3f, projectile: Projectile.Type.DragonFireball);
+				Setup(lives: 100, speed: 0.5f, score: 250, cooldown: 2.3f, projectile: Projectile.Type.DragonFireball, coins: [new(100, 70), new(150, 30)]);
 				canCollide = false;
 				flying = true;
 				break;
@@ -213,7 +219,8 @@ public partial class Enemy : CharacterBody2D
 
 
 	private void Setup(int lives, float speed, int score, float cooldown,
-		Projectile.Type? projectile = null, float? maxDistanceInTiles = null, int damage = 1)
+		Projectile.Type? projectile = null, float? maxDistanceInTiles = null, int damage = 1,
+		CoinDrop[] coins = null)
 	{
 		Lives = lives;
 		MaxLives = lives;
@@ -223,6 +230,7 @@ public partial class Enemy : CharacterBody2D
 		_shoots = projectile.HasValue;
 		_projectileType = projectile ?? default;
 		_damage = damage;
+		CoinDropChances = coins ?? [];
 		MaxDistance = maxDistanceInTiles * TileSize;
 	}
 
@@ -474,6 +482,24 @@ public partial class Enemy : CharacterBody2D
 	}
 
 
+	/// <summary>Picks one of the CoinDropChances (or nothing) for this kill</summary>
+	private int RollCoins()
+	{
+		int roll = GD.RandRange(1, 100);
+		int threshold = 0;
+
+		foreach (CoinDrop drop in CoinDropChances)
+		{
+			threshold += drop.Chance;
+
+			if (roll <= threshold)
+				return drop.Amount;
+		}
+
+		return 0;
+	}
+
+
 	public void TakeDamage(int amount)
 	{
 		if (Lives <= 0)
@@ -512,7 +538,7 @@ public partial class Enemy : CharacterBody2D
 				manager?.RemoveBoss(this);
 			}
 
-			EmitSignal(SignalName.Died, ScoreValue);
+			EmitSignal(SignalName.Died, ScoreValue, RollCoins());
 			QueueFree();
 		}
 	}

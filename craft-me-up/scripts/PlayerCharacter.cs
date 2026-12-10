@@ -8,6 +8,9 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Signal]
 	public delegate void HealthChangedEventHandler(int lives, int maxLives);
 
+	[Signal]
+	public delegate void CoinsChangedEventHandler(int coins);
+
 	[ExportGroup("Movement")]
 	[Export(PropertyHint.Range, "0,1000")]
 	public float BaseSpeed = 200f;
@@ -17,6 +20,30 @@ public partial class PlayerCharacter : CharacterBody2D
 	public int Lives = 10;
 
 	public int MaxLives { get; private set; }
+
+	/// <summary>The coins collected during this run (back to 0 on respawn)</summary>
+	public int Coins { get; private set; }
+
+	public void AddCoins(int amount)
+	{
+		if (amount <= 0)
+			return;
+
+		Coins += amount;
+		EmitSignal(SignalName.CoinsChanged, Coins);
+	}
+
+	/// <summary>Takes the coins if there are enough, for shops and upgrades later on</summary>
+	/// <returns>false (and nothing is taken) if the player can't afford it</returns>
+	public bool TrySpend(int cost)
+	{
+		if (cost < 0 || Coins < cost)
+			return false;
+
+		Coins -= cost;
+		EmitSignal(SignalName.CoinsChanged, Coins);
+		return true;
+	}
 
 	/// <summary>
 	/// True for a character driven by code (the menu's demo bot): it ignores the keyboard and
@@ -413,6 +440,9 @@ public partial class PlayerCharacter : CharacterBody2D
 		ResetInputs();
 		Lives = MaxLives;
 		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
+
+		Coins = 0;
+		EmitSignal(SignalName.CoinsChanged, Coins);
 	}
 
 
