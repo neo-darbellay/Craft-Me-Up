@@ -6,8 +6,8 @@ using Godot;
 public static class GameSettings
 {
     private const string FilePath = "user://settings.cfg";
-    public const float MinimumGameSpeed = 0.5f;
-    public const float MaximumGameSpeed = 2.0f;
+    public const float MinimumGameSpeed = 0.2f;
+    public const float MaximumGameSpeed = 3.0f;
 
     /// <summary>Whether the shots target the closest enemy (true) or the cursor (false)</summary>
     public static bool AutoAim { get; set; } = false;
