@@ -2,79 +2,48 @@
 
 ## Table of contents
 
-- [Français](#français)
-  - [Configuration requise](#configuration-requise)
-  - [Compiler et lancer](#compiler-et-lancer)
-  - [Comment jouer](#comment-jouer)
-  - [Aide-mémoire des fonctionnalités](#aide-mémoire-des-fonctionnalités)
-  - [Notes sur l'implémentation actuelle](#notes-sur-limplémentation-actuelle)
-- [English](#english)
-  - [Requirements](#requirements)
-  - [Build and run](#build-and-run)
-  - [How to play](#how-to-play)
-  - [Feature cheatsheet](#feature-cheatsheet)
-  - [Current implementation notes](#current-implementation-notes)
-
-## Français
-
-Craft Me Up est un jeu de tir en vue de dessus dans lequel le joueur doit survivre à des vagues de monstres dans un monde de style cubique généré aléatoirement. Ce dépôt contient le jeu WinForms original dans `ShootMeUp` et sa version portée sur Godot en C# dans `craft-me-up`. Les instructions de compilation ci-dessous concernent le projet Godot.
-
-### Configuration requise
-
-- Godot Engine 4.7.2, édition .NET
-- SDK .NET 8
-
-L'édition standard de Godot ne peut pas compiler ce projet C#.
-
-### Compiler et lancer
-
-Depuis la racine du dépôt, compilez le projet Godot avec PowerShell :
-
-```powershell
-Set-Location .\craft-me-up
-dotnet build ".\Craft Me Up.csproj"
-```
-
-Pour lancer le jeu, ouvrez `craft-me-up\project.godot` avec Godot 4.7.2 .NET, laissez l'éditeur importer le projet, puis appuyez sur F5. Le menu principal est la scène principale du projet.
-
-Pour exporter une version Windows, installez les modèles d'export .NET correspondants de Godot, ouvrez Project > Export, sélectionnez le profil Windows Desktop existant, puis exportez. Le chemin de sortie du profil est `craft-me-up\builds\CraftMeUp.exe`.
-
-### Comment jouer
-
-Déplacez-vous avec les touches W, A, S, D ou les flèches. Visez avec la souris. Cliquez avec le bouton gauche pour tirer des flèches et avec le bouton droit pour lancer des boules de feu. Utilisez la molette de la souris pour zoomer avec la caméra. Appuyez sur Échap pour mettre le jeu en pause ou reprendre.
-
-Le jeu génère un biome choisi selon des poids, place des obstacles destructibles et lance la première vague après une période de grâce de 3 secondes. Les ennemis apparaissent à une seconde d'intervalle. Éliminez la vague en cours pour passer à la suivante ; le budget d'ennemis augmente à chaque vague et peut inclure des ennemis plus rares. Une vague de boss apparaît toutes les cinq vagues.
-
-L'interface affiche la santé, la vague et le score. Les boss ont une barre de santé. Vaincre un boss restaure un point de santé si le joueur en a perdu. À la mort du joueur, l'écran affiche le score de la partie et propose les options Respawn ou Title screen. Respawn restaure la santé maximale au point d'apparition initial, conserve le même monde, la même vague et le même score, et supprime les projectiles existants.
-
-### Aide-mémoire des fonctionnalités
-
-| Fonctionnalité        | Fonctionnement                                                                                                                                                                                                                                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vitesse du jeu        | Le curseur des paramètres règle la vitesse du jeu de 50 % à 200 %, par incréments de 10 %. La valeur est enregistrée et agit sur le rythme et les déplacements du jeu.                                                                                                                                      |
-| Visée automatique     | Lorsqu'elle est activée dans les paramètres, les tirs ciblent l'ennemi le plus proche. Lorsqu'elle est désactivée, les tirs suivent le curseur de la souris.                                                                                                                                                |
-| Sélection du biome    | Un biome est sélectionné lors de la génération de la carte. Les poids actuels sont Plaines 50, Jungle 30, Désert 15 et Montagne 5.                                                                                                                                                                          |
-| Taille de la carte    | `WorldGenerator.MapSizeInTiles` est exposé dans l'Inspecteur et accepte de 16 à 512 tuiles. La valeur par défaut du script est 256 ; la scène principale actuelle la règle à 96.                                                                                                                            |
-| Densité des obstacles | Le générateur utilise un budget d'obstacles plus faible pour les secteurs proches du centre de la carte et plus élevé près de ses limites. Les obstacles peuvent être détruits ou contournés.                                                                                                               |
-| Poids des ennemis     | Les ennemis ordinaires ont les poids suivants : Zombie 1, Skeleton 3, Baby Zombie 5, Zombie Pigman 10 et Blaze 20. Le poids influe à la fois sur les chances de sélection et sur la part du budget de vague consommée par l'ennemi. Les ennemis de poids élevé deviennent plus probables au fil des vagues. |
-| Vagues de boss        | Aux vagues divisibles par 50, des Dragons apparaissent. Sinon, les vagues divisibles par 25 font apparaître des Withers ; celles divisibles par 10 font apparaître des Wither Skeletons ; les autres multiples de cinq font apparaître des Spider Jockeys.                                                  |
-| Score                 | Les ennemis vaincus rapportent les points suivants : Zombie 1, Skeleton 3, Baby Zombie 4, Zombie Pigman 5, Blaze 6, Spider Jockey 20, Wither Skeleton 50, Wither 100 et Dragon 250.                                                                                                                         |
-| Soin après un boss    | Vaincre un boss restaure un point de santé si le joueur en a perdu. La santé ne peut pas dépasser son maximum et cette récompense ne ressuscite pas un joueur mort.                                                                                                                                         |
-
-### Notes sur l'implémentation actuelle
-
-La carte générée est finie et n'est pas pseudo-infinie. Le biome sélectionné reste le même pendant toute la partie ; il ne change pas après les combats contre les boss.
+- [Craft Me Up](#craft-me-up)
+  - [Table of contents](#table-of-contents)
+  - [English](#english)
+    - [Overview](#overview)
+    - [Requirements](#requirements)
+    - [Build and run](#build-and-run)
+    - [Controls](#controls)
+    - [Gameplay](#gameplay)
+    - [World and biomes](#world-and-biomes)
+    - [Enemies and bosses](#enemies-and-bosses)
+    - [Combat and player](#combat-and-player)
+    - [Menus, HUD, and settings](#menus-hud-and-settings)
+    - [Project structure](#project-structure)
+    - [Implementation notes](#implementation-notes)
+  - [Français](#français)
+    - [Présentation](#présentation)
+    - [Configuration requise](#configuration-requise)
+    - [Compiler et lancer](#compiler-et-lancer)
+    - [Comment jouer](#comment-jouer)
+    - [Carte et biomes](#carte-et-biomes)
+    - [Ennemis et boss](#ennemis-et-boss)
+    - [Combat et interface](#combat-et-interface)
+    - [Paramètres](#paramètres)
+    - [Respawn](#respawn)
+    - [Architecture](#architecture)
 
 ## English
 
-Craft Me Up is a top-down shooter where the player survives waves of monsters in a randomly generated, block-style world. This repository contains the original WinForms game in `ShootMeUp` and its Godot C# conversion in `craft-me-up`. The build instructions below apply to the Godot project.
+### Overview
+
+**Craft Me Up** is a top-down 2D survival shooter built with Godot 4.7 and C#. It uses a finite, procedurally generated block world, escalating enemy waves, ranged and melee combat, breakable obstacles, bosses, health, coins, score, and persistent settings.
+
+The repository also documents the original WinForms project in the surrounding repository context, but the currently supplied workspace contains the Godot conversion in `craft-me-up/`. `main_menu.tscn` is the entry scene.
 
 ### Requirements
 
-- Godot Engine 4.7.2 .NET edition
-- .NET 8 SDK
+- Godot Engine 4.7.2, **.NET edition**
+- .NET 8 SDK for normal builds
+- Godot Android builds use the project's Android `net9.0` target override
+- Windows export: matching Godot 4.7.2 .NET export templates
 
-The standard Godot edition cannot build this C# project.
+The standard Godot edition cannot compile the C# scripts.
 
 ### Build and run
 
@@ -89,28 +58,319 @@ To run the game, open `craft-me-up\project.godot` with Godot 4.7.2 .NET edition,
 
 To export a Windows build, install the matching Godot .NET export templates, open Project > Export, select the existing Windows Desktop preset, and export. The preset's output path is `craft-me-up\builds\CraftMeUp.exe`.
 
-### How to play
+### Controls
 
-Move with W, A, S, D or the arrow keys. Aim with the mouse. Left-click to shoot arrows and right-click to shoot fireballs. Use the mouse wheel to zoom the camera. Press Escape to pause or resume.
+| Action          | Control                                              |
+| --------------- | ---------------------------------------------------- |
+| Move            | W/A/S/D or arrow keys                                |
+| Shoot arrows    | Left mouse button                                    |
+| Shoot fireballs | Right mouse button                                   |
+| Aim             | Mouse cursor, or nearest enemy with auto aim enabled |
+| Zoom camera     | Mouse wheel                                          |
+| Pause/resume    | Escape                                               |
+| Navigate menus  | Arrow keys, Enter/Space                              |
+| Close settings  | Escape                                               |
 
-The game generates one weighted-random biome, places breakable obstacles, and starts the first wave after a 3-second grace period. Enemies spawn one second apart. Clear the current wave to advance; each new wave increases the enemy budget and can include rarer enemies. Boss waves occur every fifth wave.
+The mouse can also use the menu buttons and pause/death screen controls. Q/E are mentioned in an old player source comment, but they are not configured input actions; the implemented shooting controls are left and right mouse buttons.
 
-The HUD shows health, wave, and score. Bosses have health bars. Defeating a boss restores one health point if the player is missing health. On death, the screen shows the run's score and offers Respawn or Title screen. Respawn restores full health at the original spawn point, keeps the same world, wave, and score, and clears existing projectiles.
+### Gameplay
 
-### Feature cheatsheet
+1. The title screen shows an animated combat demo.
+2. **Play** starts `maps/main.tscn`.
+3. `WorldGenerator` creates a 128×128-tile map at the scene override, although the script supports 16–512 tiles.
+4. The player starts in the center of the map.
+5. A real-time three-second grace period starts before wave 1.
+6. Enemies spawn in valid areas around the player with configurable delays.
+7. Clearing a wave restores one health point if the player is damaged, advances to the next wave, and starts a real-time three-second grace period.
+8. Boss waves regenerate the biome/map behind a loading screen and then begin the next-wave grace period.
+9. Dying pauses the game and opens the death screen.
+10. Respawn generates a completely new map, restores ten health, resets the wave to 1, score to 0, and coins to 0, and removes existing enemies and projectiles.
 
-| Feature          | How it works                                                                                                                                                                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Game speed       | The Settings slider changes game time from 50% to 200% in 10% steps. The value is saved and affects gameplay timing and movement.                                                                                                                                                 |
-| Auto aim         | When enabled in Settings, shots target the closest enemy. When disabled, shots follow the mouse cursor.                                                                                                                                                                           |
-| Biome selection  | One biome is selected when a map is generated. Current weights are Plains 50, Jungle 30, Desert 15, and Mountain 5.                                                                                                                                                               |
-| Map size         | `WorldGenerator.MapSizeInTiles` is exported for the Inspector and accepts 16 to 512 tiles. Its script default is 256; the current main scene sets it to 96.                                                                                                                       |
-| Obstacle density | The generator uses a lower obstacle budget for chunks near the map center and a higher budget near the map border. Obstacles can be broken or avoided.                                                                                                                            |
-| Enemy weights    | Normal enemies have weights of 1 for Zombie, 3 for Skeleton, 5 for Baby Zombie, 10 for Zombie Pigman, and 20 for Blaze. The weight affects both selection chance and how much of the wave budget that enemy consumes. Higher-weight enemies become more likely as waves progress. |
-| Boss waves       | On waves divisible by 50, Dragons spawn. Otherwise, waves divisible by 25 spawn Withers; waves divisible by 10 spawn Wither Skeletons; other fifth waves spawn Spider Jockeys.                                                                                                    |
-| Score            | Defeated enemies award their score value: Zombie 1, Skeleton 3, Baby Zombie 4, Zombie Pigman 5, Blaze 6, Spider Jockey 20, Wither Skeleton 50, Wither 100, and Dragon 250.                                                                                                        |
-| Boss healing     | Defeating a boss restores one health point if the player has lost health. Health cannot exceed its maximum, and a dead player is not revived by the reward.                                                                                                                       |
+#### Wave generation
 
-### Current implementation notes
+The normal wave budget is:
 
-The generated map is finite, not pseudo-infinite. The selected biome remains the same for the duration of a run; it does not change after boss encounters.
+```text
+3 + random(wave, wave × 3 - 1)
+```
+
+Normal enemy budget weights are:
+
+| Enemy         | Budget weight | Selection probability changes              |
+| ------------- | ------------: | ------------------------------------------ |
+| Zombie        |             1 | Common in early waves, less dominant later |
+| Skeleton      |             3 | Weight rises with wave progression         |
+| Baby Zombie   |             5 | Fast, low-health melee enemy               |
+| Zombie Pigman |            10 | Slow, high-health melee enemy              |
+| Blaze         |            20 | Ranged fireball enemy                      |
+
+Selection is weighted and also becomes stronger for higher-tier enemies as the wave number increases.
+
+The main scene overrides the spawn cooldown settings to:
+
+- starting cooldown: `1.0` second
+- reduction per wave: `0.01` second
+- minimum cooldown: `0.1` second
+- random extra delay: `0.1–0.5` second
+
+Grace periods, enemy spawn intervals, loading, and world regeneration timing are real-time and are not affected by `Engine.TimeScale`. Gameplay movement and combat still use Godot's game-speed time scaling.
+
+### World and biomes
+
+The generated map is finite and enclosed by a bedrock border. The player receives a reserved 3×3 area around the center.
+
+| Biome    | Selection weight | Ground       | Foliage | Obstacles   |
+| -------- | ---------------: | ------------ | ------- | ----------- |
+| Plains   |               50 | Plains grass | 4%      | Wood        |
+| Jungle   |               30 | Jungle grass | 12%     | Wood, dirt  |
+| Desert   |               15 | Sand         | 0%      | Dirt        |
+| Mountain |                5 | Stone        | 0%      | Cobblestone |
+
+A random biome is selected when the map is generated. It remains active for that map and a new biome is selected when a boss wave regenerates the world.
+
+World generation is separated into ground, foliage, obstacles, and border passes. Obstacle budget is lower near the map center and twice as dense near the border:
+
+| Obstacle    |     Health |
+| ----------- | ---------: |
+| Cobblestone |         25 |
+| Dirt        |          5 |
+| Wood        |         10 |
+| Spawner     | Invincible |
+
+Enemies and projectiles can damage or destroy obstacles. Damage to the obstacle layer invalidates pathfinding caches so ground enemies recompute routes.
+
+Ground enemies use a shared `PathField` flow field with a 40-tile search radius. It refreshes every 0.2 seconds, supports diagonal movement around open corners, allows costly paths through destructible obstacles, and treats bedrock/invincible obstacles as walls.
+
+### Enemies and bosses
+
+#### Normal enemies
+
+| Enemy         | Health | Speed vs. player | Attack         | Preferred distance | Score |
+| ------------- | -----: | ---------------: | -------------- | ------------------ | ----: |
+| Zombie        |     10 |              40% | Melee          | Rush target        |     1 |
+| Skeleton      |      5 |              50% | Arrow          | 6 tiles            |     3 |
+| Baby Zombie   |      3 |             150% | Melee          | Rush target        |     4 |
+| Blaze         |     10 |              25% | Small fireball | 9 tiles            |     6 |
+| Zombie Pigman |     20 |              20% | Melee          | Rush target        |     5 |
+
+Enemies move toward the player, path around obstacles when applicable, break obstacles if ranged and blocked, and attack the player or obstacles on collision.
+
+#### Bosses
+
+Bosses begin on wave 10 and replace or escalate by interval:
+
+| Boss            | Health | Appears          | Number of bosses | Score | Bar color |
+| --------------- | -----: | ---------------- | ---------------: | ----: | --------- |
+| Spider Jockey   |     25 | Every 10th wave  |      `wave / 10` |    20 | Green     |
+| Wither Skeleton |     35 | Every 20th wave  |      `wave / 20` |    50 | White     |
+| Wither          |     50 | Every 50th wave  |      `wave / 50` |   100 | Red       |
+| Ender Dragon    |    100 | Every 100th wave |     `wave / 100` |   250 | Purple    |
+
+Boss count and type are chosen by the largest applicable wave interval. Bosses use flying/collision behavior and register named health bars with `BossBarManager`. Defeating a boss restores one health point.
+
+### Combat and player
+
+The player has 10 maximum health by default, 200 px/s base movement, 0.5-second hurt flash, and 0.3-second invincibility in the main scene. Hurting or invincibility timers use normal Godot processing and are affected by game speed.
+
+Footprints are generated every 12 pixels of movement. They can fade over two seconds or be removed by timer depending on exported appearance settings.
+
+#### Weapons
+
+| Weapon   | Damage |            Relative speed |  Lifetime | Player cooldown |
+| -------- | -----: | ------------------------: | --------: | --------------: |
+| Arrow    |      2 | 3× reference player speed | 6 seconds |   0.351 seconds |
+| Fireball |      5 | 1× reference player speed | 6 seconds |   1.054 seconds |
+
+Enemies fire slower versions of arrows and fireballs, and enemy projectiles use 50% of the normal projectile speed. The Dragon's fireball ignores obstacles.
+
+Projectiles stop at the first collision, damage enemies or the player according to shooter type, damage obstacles when allowed, and are removed after their lifetime.
+
+#### Aiming and scoring
+
+- Auto aim off: shots follow the mouse cursor.
+- Auto aim on: shots target the closest node in the `enemies` group.
+- Menu demo bots always use nearest-enemy aim assist.
+- Defeated enemies award score and sometimes coins.
+- Coins are stored on the run's `PlayerCharacter` and reset on respawn.
+- `TrySpend` exists for future shops/upgrades, but no shop UI is implemented.
+
+### Menus, HUD, and settings
+
+#### Main menu
+
+The menu contains a generated jungle tile background, a moving enemy/player demonstration, Play, Settings, Auto Aim, Game Speed, and Done controls. Menu navigation supports keyboard focus.
+
+#### Pause and loading
+
+- Escape pauses or resumes normal gameplay.
+- The pause overlay provides Resume and Quit.
+- The death overlay provides Respawn and Title screen.
+- The loading screen pauses gameplay while the world is regenerated.
+- The loading screen ignores Game Speed for dots and its minimum duration.
+- Pause and death preserve `Engine.TimeScale`; paused nodes do not advance gameplay timers.
+
+#### HUD
+
+The bottom-left health panel uses full/empty heart textures. The top-right status panel shows:
+
+- current wave
+- score
+- coins
+- enemies remaining
+
+Boss bars are stacked in the top-center. Off-screen indicators mark regular enemies and bosses, avoid HUD regions, and fade/scale regular arrows by distance.
+
+#### Persistent settings
+
+Settings are stored in `user://settings.cfg`:
+
+- `game.auto_aim`
+- `game.game_speed`
+
+| Setting    | Range               | Default |
+| ---------- | ------------------- | ------: |
+| Auto aim   | On/off              |     Off |
+| Game speed | 20%–300%, 10% steps |    100% |
+
+`GameSpeed` sets `Engine.TimeScale`. It scales movement, physics, projectile movement/lifetime, attack timers, hurt/invincibility timers, menu demo timers, path refresh timing, and other normally processed timers. Loading and wave timers are real-time exceptions.
+
+### Project structure
+
+```text
+craft-me-up/
+├── project.godot
+├── Craft Me Up.csproj
+├── Craft Me Up.sln
+├── main_menu.tscn
+├── maps/main.tscn
+├── assets/
+│   ├── Enemy.tscn
+│   ├── Projectile.tscn
+│   ├── player_character.tscn
+│   ├── footstep.tscn
+│   └── tilesets/
+├── scripts/
+│   ├── Biomes.cs
+│   ├── BossBarManager.cs
+│   ├── Enemy.cs
+│   ├── FollowCamera.cs
+│   ├── Footstep.cs
+│   ├── GameHud.cs
+│   ├── GameSettings.cs
+│   ├── LoadingScreen.cs
+│   ├── MainMenu.cs
+│   ├── MenuDemo.cs
+│   ├── ObstacleLayer.cs
+│   ├── OffscreenIndicators.cs
+│   ├── PathField.cs
+│   ├── PauseMenu.cs
+│   ├── PlayerCharacter.cs
+│   ├── Projectile.cs
+│   ├── WaveManager.cs
+│   └── WorldGenerator.cs
+├── EditorScripts/
+├── sprites/
+└── assets/tilesets/
+```
+
+Important scene relationships:
+
+- `WorldGenerator` creates ground, foliage, obstacles, and the player position.
+- `WaveManager` owns wave state and enemy spawning.
+- `Enemy` finds the player through the `player` group.
+- `PlayerCharacter` finds enemies through the `enemies` group for auto aim.
+- `PauseMenu` owns pause and respawn UI.
+- `FollowCamera` reads ground and obstacle bounds and follows the player.
+- `BossBarManager`, `GameHud`, `OffscreenIndicators`, and `LoadingScreen` use sibling nodes or groups to synchronize with gameplay.
+
+### Implementation notes
+
+- The map is finite and not pseudo-infinite.
+- `WorldGenerator.MapSizeInTiles` is 128 in `maps/main.tscn`; the script default is 256.
+- `Engine.TimeScale` ranges from 0.2 to 3.0.
+- Loading-screen dot animation and minimum duration use wall-clock time.
+- Wave grace periods and spawn intervals use wall-clock elapsed time while the tree is not paused.
+- The main menu is independent of the selected in-game biome.
+- Respawn creates a new world and resets run progress; it does not preserve the old map, wave, score, or coins.
+- No shop, upgrade, campaign, save-slot, or multiplayer system is currently implemented.
+
+## Français
+
+### Présentation
+
+**Craft Me Up** est un jeu de survie en vue de dessus, développé avec Godot 4.7 et C#. Le joueur survit à des vagues d'ennemis dans une carte cubique procédurale composée de tuiles, avec deux armes, des obstacles destructibles, des boss, des pièces, un score et des paramètres persistants.
+
+### Configuration requise
+
+- Godot Engine 4.7.2, édition **.NET**
+- SDK .NET 8
+- Modèles d'export .NET Godot 4.7.2 pour les exports Windows
+
+L'édition standard de Godot ne peut pas compiler les scripts C#.
+
+### Compiler et lancer
+
+Depuis la racine du dépôt, compilez le projet Godot avec PowerShell :
+
+```powershell
+Set-Location .\craft-me-up
+dotnet build ".\Craft Me Up.csproj"
+```
+
+Pour lancer le jeu, ouvrez `craft-me-up\project.godot` avec Godot 4.7.2 .NET, laissez l'éditeur importer le projet, puis appuyez sur F5. Le menu principal est la scène de démarrage.
+
+Le profil **Windows Desktop** exporte vers `craft-me-up/builds/CraftMeUp.exe`.
+
+### Comment jouer
+
+- Déplacement : W, A, S, D ou les flèches.
+- Flèches : bouton gauche de la souris.
+- Boules de feu : bouton droit de la souris.
+- Visée : souris ou ennemi le plus proche si la visée automatique est activée.
+- Zoom : molette de la souris.
+- Pause/reprise : Échap.
+- Navigation des menus : touches fléchées, Entrée/Espace.
+
+La partie commence avec une période de grâce réelle de trois secondes. Les ennemis apparaissent progressivement selon le budget de la vague. Une vague terminée restaure un point de santé, puis un délai de trois secondes précède la vague suivante.
+
+### Carte et biomes
+
+La carte fait 128×128 tuiles dans la scène principale, mais `WorldGenerator` accepte une taille de 16 à 512 tuiles. Elle est finie et entourée d'une bordure de bedrock.
+
+| Biome    | Poids | Sol    | Foliage | Obstacles      |
+| -------- | ----: | ------ | ------- | -------------- |
+| Plaines  |    50 | Herbe  | 4 %     | Bois           |
+| Jungle   |    30 | Herbe  | 12 %    | Bois, terre    |
+| Désert   |    15 | Sable  | 0 %     | Terre          |
+| Montagne |     5 | Pierre | 0 %     | Pierre taillée |
+
+Un biome est choisi au hasard à chaque génération de carte. Les obstacles sont moins nombreux près du centre et plus nombreux près des bords.
+
+### Ennemis et boss
+
+Les ennemis ordinaires sont Zombie, Skeleton, Baby Zombie, Blaze et Zombie Pigman. Ils peuvent être au corps à corps ou tirer des projectiles. Les boss commencent à la vague 10 : Spider Jockey à partir de la vague 10, Wither Skeleton à 20, Wither à 50 et Ender Dragon à 100.
+
+Les boss possèdent une barre de santé propre. Vaincre un boss restaure un point de santé.
+
+### Combat et interface
+
+Le joueur possède 10 points de santé maximum, peut tirer des flèches et des boules de feu, laisse des empreintes et bénéficie temporairement d'invulnérabilité après un dégât.
+
+L'interface affiche les cœurs, la vague, le score, les pièces et les ennemis restants. Les ennemis hors écran sont indiqués par des flèches, tandis que les boss utilisent des barres dédiées en haut de l'écran.
+
+### Paramètres
+
+Les paramètres sont enregistrés dans `user://settings.cfg` :
+
+- visée automatique : activée/désactivée
+- vitesse du jeu : de 20 % à 300 %, par incréments de 10 %, avec 100 % par défaut
+
+La vitesse du jeu agit sur `Engine.TimeScale` : mouvements, attaques, projectiles, timers de dégâts, rafraîchissement du champ de déplacement et démo du menu. Les périodes de vague, intervalles d'apparition et écrans de chargement utilisent un temps réel indépendant de cette vitesse.
+
+### Respawn
+
+Après la mort, **Respawn** supprime les acteurs, génère une nouvelle carte, remet la santé à son maximum, remet la vague et le score à zéro et efface les pièces ainsi que les projectiles. Le monde précédent n'est donc pas conservé.
+
+### Architecture
+
+Les principaux scripts se trouvent dans `craft-me-up/scripts/` : génération du monde, biomes, vagues, ennemis, joueur, projectiles, obstacles, champ de déplacement, caméras, interface, menus, paramètres et barre de boss. Les scènes principales sont `main_menu.tscn` et `maps/main.tscn`; les scènes d'unités sont dans `craft-me-up/assets/`.
