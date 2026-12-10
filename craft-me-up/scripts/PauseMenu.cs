@@ -20,6 +20,7 @@ public partial class PauseMenu : CanvasLayer
 	private Label _deathScoreLabel;
 	private PlayerCharacter _player;
 	private WaveManager _waveManager;
+	private WorldGenerator _worldGenerator;
 	private Vector2 _spawnPosition;
 	private bool _deathScreenVisible;
 
@@ -32,6 +33,7 @@ public partial class PauseMenu : CanvasLayer
 
 		_player = GetNodeOrNull<PlayerCharacter>("../Player");
 		_waveManager = GetNodeOrNull<WaveManager>("../WaveManager");
+		_worldGenerator = GetNodeOrNull<WorldGenerator>("../WorldGenerator");
 		if (_player == null || _waveManager == null)
 		{
 			GD.PushError("PauseMenu requires Player and WaveManager nodes.");
@@ -114,13 +116,34 @@ public partial class PauseMenu : CanvasLayer
 
 	private void OnRespawnPressed()
 	{
-		foreach (Node projectile in GetTree().GetNodesInGroup("projectiles"))
-			projectile.QueueFree();
+		ClearActors();
 
-		_player.RespawnAt(_spawnPosition);
+		// A brand new map (this also puts the player back in the middle of it), then wave 1 again
+		_worldGenerator?.Generate();
+		_player.RespawnAt(_worldGenerator != null ? _player.GlobalPosition : _spawnPosition);
+		_waveManager.Reset();
+
 		_deathRoot.Visible = false;
 		_deathScreenVisible = false;
 		GetTree().Paused = false;
+	}
+
+
+	/// <summary>Removes every enemy (and their boss bars) and projectile</summary>
+	private void ClearActors()
+	{
+		BossBarManager bossBars = GetTree().GetFirstNodeInGroup("boss_bar_manager") as BossBarManager;
+
+		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
+		{
+			if (node is Enemy { IsBoss: true } boss)
+				bossBars?.RemoveBoss(boss);
+
+			node.QueueFree();
+		}
+
+		foreach (Node projectile in GetTree().GetNodesInGroup("projectiles"))
+			projectile.QueueFree();
 	}
 
 

@@ -51,7 +51,11 @@ public partial class WorldGenerator : Node
 		ObstacleDefinition[] Obstacles);
 
 
-	public override void _Ready()
+	public override void _Ready() => Generate();
+
+
+	/// <summary>(Re)generates the whole map and puts the player back in the middle of it</summary>
+	public void Generate()
 	{
 		if (GetParent() is not Node2D world)
 		{
@@ -80,6 +84,7 @@ public partial class WorldGenerator : Node
 		ground.Clear();
 		foliage.Clear();
 		obstacles.Clear();
+		(obstacles as ObstacleLayer)?.ResetHealth();
 
 		player.GlobalPosition = ground.ToGlobal(
 			new Vector2(mapSize * TileSize / 2f, mapSize * TileSize / 2f));
@@ -294,7 +299,7 @@ public partial class WorldGenerator : Node
 
 		foreach (Node child in world.GetChildren())
 		{
-			if (child is not Enemy enemy)
+			if (child is not Enemy enemy || enemy.IsQueuedForDeletion())
 				continue;
 
 			Vector2I center = ground.LocalToMap(ground.ToLocal(enemy.GlobalPosition));

@@ -10,6 +10,9 @@ public partial class ObstacleLayer : TileMapLayer
 	// Current HP per placed cell (filled lazily on first hit)
 	private readonly Dictionary<Vector2I, int> _health = new();
 
+	/// <summary>Forgets the damage of every obstacle (after the world is regenerated)</summary>
+	public void ResetHealth() => _health.Clear();
+
 	private TileData GetBaseData(Vector2I cell)
 	{
 		int source = GetCellSourceId(cell);

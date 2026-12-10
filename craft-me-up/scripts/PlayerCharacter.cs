@@ -161,6 +161,31 @@ public partial class PlayerCharacter : CharacterBody2D
 			new Vector2(-height / 3f, AimArrowSideLength / 2f)
 			};
 		}
+
+		ResetInputs();
+	}
+
+
+	/// <summary>
+	/// Forgets any movement / shooting input that is still held (called on start and respawn),
+	/// so the character stands still until the keys are pressed again
+	/// </summary>
+	public void ResetInputs()
+	{
+		Velocity = Vector2.Zero;
+		_distanceSinceStep = 0f;
+		BotMove = Vector2.Zero;
+		BotShootArrow = false;
+		BotShootFireball = false;
+
+		// Bots don't read the keyboard, and the menu's bot must not release the player's keys
+		if (IsBot)
+			return;
+
+		foreach (string action in new[] { "ui_left", "ui_right", "ui_up", "ui_down", "shoot_arrow", "shoot_fireball" })
+			Input.ActionRelease(action);
+
+		Input.FlushBufferedEvents();
 	}
 
 
@@ -316,6 +341,7 @@ public partial class PlayerCharacter : CharacterBody2D
 		_distanceSinceStep = 0f;
 		_arrowCooldownTimer = 0f;
 		_fireballCooldownTimer = 0f;
+		ResetInputs();
 		Lives = MaxLives;
 		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
 	}
