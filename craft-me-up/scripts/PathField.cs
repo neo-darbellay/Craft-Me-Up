@@ -2,8 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Shared pathfinding for ground enemies: one Dijkstra "flow field" computed outward from the
-/// target, so any number of enemies can ask "which way do I go?" for the price of one search.
+/// Shared pathfinding for ground enemies: one flow field computed outward from the target, so any number of enemies can ask "which way do I go?" for the price of one search.
 ///
 /// - Bedrock / off-map cells and invincible obstacles are walls.
 /// - Destructible obstacles are passable but expensive (cost grows with their health), so an

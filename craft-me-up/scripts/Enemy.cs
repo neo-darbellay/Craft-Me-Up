@@ -113,6 +113,12 @@ public partial class Enemy : CharacterBody2D
 
 	public bool IsBoss => BossTypes.Exists(boss => boss.Type == CharType);
 
+	/// <summary>The color name of the boss bar ("green", "white", "red", "purple"), null if not a boss</summary>
+	public string BossBarColor => IsBoss ? BossTypes.Find(boss => boss.Type == CharType).BarColor : null;
+
+	/// <summary>What this enemy shoots, null if it only attacks in melee</summary>
+	public Projectile.Type? ShotType => _shoots ? _projectileType : null;
+
 	public override void _Ready()
 	{
 		// Lets the player find the closest enemy for the auto aim

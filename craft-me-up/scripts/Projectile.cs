@@ -77,6 +77,10 @@ public partial class Projectile : CharacterBody2D
 
 	public bool FromPlayer => _shooter is PlayerCharacter;
 
+	/// <summary>The icon of a projectile type (used by the off-screen indicators)</summary>
+	public static Texture2D LoadIcon(Type type)
+		=> GD.Load<Texture2D>($"res://sprites/Projectile_{StatsByType[type].Texture}.png");
+
 
 	/// <summary>
 	/// Shoots a projectile from the shooter's position

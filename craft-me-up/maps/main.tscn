@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cv183oy7if2v5" path="res://scripts/GameHud.cs" id="12_gamehud"]
 [ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="13_enemy"]
 [ext_resource type="Script" uid="uid://dtqbcw0ok1qjs" path="res://scripts/WaveManager.cs" id="14_wavemanager"]
+[ext_resource type="Script" uid="uid://baycal10e3rph" path="res://scripts/OffscreenIndicators.cs" id="15_offscreen"]
 
 [node name="World" type="Node2D" unique_id=1099094845]
 
@@ -34,6 +35,9 @@ tile_set = ExtResource("2_mg60w")
 script = ExtResource("2_nsuab")
 
 [node name="Player" parent="." unique_id=103185046 instance=ExtResource("2_cknsb")]
+
+[node name="OffscreenIndicators" type="CanvasLayer" parent="." unique_id=1500000005]
+script = ExtResource("15_offscreen")
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1500000001]
 script = ExtResource("9_pause")
