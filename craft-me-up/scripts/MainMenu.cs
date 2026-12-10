@@ -8,6 +8,13 @@ public partial class MainMenu : Control
 {
 	private static readonly Vector2I MinimumWindowSize = new(960, 540);
 
+	// Background world (tile sources, see Ground_Tileset / AboveGround_Tileset)
+	private const int TileSize = 16;
+	private const int BedrockSource = 0;
+	private const int JungleGrassSource = 3;
+	private const int JungleLeavesSource = 0;
+	private const int BushChancePercent = 12;
+
 	/// <summary>The scene loaded when pressing "Play the game"</summary>
 	[Export(PropertyHint.File, "*.tscn")]
 	public string GameScenePath = "res://maps/main.tscn";
@@ -20,6 +27,12 @@ public partial class MainMenu : Control
 	private CheckButton _autoAimToggle;
 	private HSlider _gameSpeedSlider;
 	private Label _gameSpeedValue;
+
+	private TileMapLayer _ground;
+	private TileMapLayer _foliage;
+	private readonly RandomNumberGenerator _random = new();
+	private int _worldCols;
+	private int _worldRows;
 
 
 	public override void _Ready()
@@ -53,6 +66,14 @@ public partial class MainMenu : Control
 
 		ShowSettings(false);
 
+		_ground = GetNode<TileMapLayer>("Ground");
+		_foliage = GetNode<TileMapLayer>("AboveGround");
+		_random.Randomize();
+		_ground.Clear();
+		_foliage.Clear();
+		UpdateWorld();
+		Resized += UpdateWorld;
+
 		// Starting the game is the default choice when the menu opens
 		_playButton.GrabFocus();
 	}
@@ -78,6 +99,62 @@ public partial class MainMenu : Control
 			_autoAimToggle.GrabFocus();
 		else
 			_settingsButton.GrabFocus();
+	}
+
+
+	/// <summary>
+	/// Makes sure grass + bushes cover the whole visible area (plus a margin) and that the
+	/// bedrock border sits just outside of it. Only ever grows, so shrinking the window
+	/// keeps the world and the border stays out of view.
+	/// </summary>
+	private void UpdateWorld()
+	{
+		Vector2 visible = GetViewportRect().Size;
+		int cols = Mathf.CeilToInt(visible.X / TileSize) + 1;
+		int rows = Mathf.CeilToInt(visible.Y / TileSize) + 1;
+
+		if (cols <= _worldCols && rows <= _worldRows)
+			return;
+
+		cols = Mathf.Max(cols, _worldCols);
+		rows = Mathf.Max(rows, _worldRows);
+
+		// Remove the old bottom/right border, it gets moved outwards
+		for (int i = -1; i <= _worldRows; i++)
+			_ground.EraseCell(new Vector2I(_worldCols, i));
+		for (int i = -1; i <= _worldCols; i++)
+			_ground.EraseCell(new Vector2I(i, _worldRows));
+
+		// Fill only the new cells
+		for (int y = 0; y < rows; y++)
+		{
+			for (int x = 0; x < cols; x++)
+			{
+				if (x < _worldCols && y < _worldRows)
+					continue;
+
+				Vector2I cell = new(x, y);
+				_ground.SetCell(cell, JungleGrassSource, Vector2I.Zero, _random.RandiRange(0, 4));
+
+				if (_random.RandiRange(1, 100) <= BushChancePercent)
+					_foliage.SetCell(cell, JungleLeavesSource, Vector2I.Zero, _random.RandiRange(0, 4));
+			}
+		}
+
+		_worldCols = cols;
+		_worldRows = rows;
+
+		// Bedrock border, one tile outside of the generated area (never on screen)
+		for (int i = -1; i <= rows; i++)
+		{
+			_ground.SetCell(new Vector2I(-1, i), BedrockSource, Vector2I.Zero);
+			_ground.SetCell(new Vector2I(cols, i), BedrockSource, Vector2I.Zero);
+		}
+		for (int i = -1; i <= cols; i++)
+		{
+			_ground.SetCell(new Vector2I(i, -1), BedrockSource, Vector2I.Zero);
+			_ground.SetCell(new Vector2I(i, rows), BedrockSource, Vector2I.Zero);
+		}
 	}
 
 

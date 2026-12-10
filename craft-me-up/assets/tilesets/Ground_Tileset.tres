@@ -1,8 +1,8 @@
 [gd_resource type="TileSet" format=3 uid="uid://dqhj3uka35uwo"]
 
-[ext_resource type="Texture2D" uid="uid://co2agy8sjc7ch" path="res://sprites/Ground_Bedrock.png" id="1_nsxwj"]
-[ext_resource type="Texture2D" uid="uid://04l221w1i0iu" path="res://sprites/Ground_Sand.png" id="2_dcqne"]
-[ext_resource type="Texture2D" uid="uid://0sot5fyoad5y" path="res://sprites/Ground_Stone.png" id="3_arbdr"]
+[ext_resource type="Texture2D" uid="uid://ikmnxa7lcsp7" path="res://sprites/Ground_Bedrock.png" id="1_nsxwj"]
+[ext_resource type="Texture2D" uid="uid://2ykppuss2jt0" path="res://sprites/Ground_Sand.png" id="2_dcqne"]
+[ext_resource type="Texture2D" uid="uid://rqf6mdg5006i" path="res://sprites/Ground_Stone.png" id="3_arbdr"]
 [ext_resource type="Texture2D" uid="uid://yd62f72bhn10" path="res://sprites/Ground_Jungle_Grass.png" id="4_5o70c"]
 [ext_resource type="Texture2D" uid="uid://b72csjhe0jacx" path="res://sprites/Ground_Plains_Grass.png" id="5_f6wm1"]
 [ext_resource type="Texture2D" uid="uid://cg8wty37jdw1c" path="res://sprites/Ground_Jungle_Water.png" id="6_avumi"]
