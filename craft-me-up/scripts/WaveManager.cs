@@ -11,6 +11,14 @@ public partial class WaveManager : Node
 	private const double InitialGracePeriodSeconds = 3.0;
 	private const double BetweenWaveGracePeriodSeconds = 3.0;
 
+	// A boss wave happens every N waves. When several apply, the biggest boss replaces the smaller
+	// ones (wave 50 has Dragons only), and the number of bosses is wave / N. Keep each interval a
+	// multiple of the smaller ones, or a boss wave can get skipped.
+	private const int SpiderJockeyWaveInterval = 10;
+	private const int WitherSkeletonWaveInterval = 20;
+	private const int WitherWaveInterval = 50;
+	private const int DragonWaveInterval = 100;
+
 	private static readonly EnemyTypeWeight[] NormalEnemyTypes =
 	{
 		new(PlayerCharacter.Type.Zombie, 1),
@@ -236,30 +244,31 @@ public partial class WaveManager : Node
 
 	private void AddBossesForWave(int waveNumber)
 	{
-		if (waveNumber % 5 != 0)
+		// The smallest interval: no boss on the other waves
+		if (waveNumber % SpiderJockeyWaveInterval != 0)
 			return;
 
 		int bossCount;
 		PlayerCharacter.Type bossType;
 
-		if (waveNumber % 50 == 0)
+		if (waveNumber % DragonWaveInterval == 0)
 		{
-			bossCount = waveNumber / 50;
+			bossCount = waveNumber / DragonWaveInterval;
 			bossType = PlayerCharacter.Type.Dragon;
 		}
-		else if (waveNumber % 25 == 0)
+		else if (waveNumber % WitherWaveInterval == 0)
 		{
-			bossCount = waveNumber / 25;
+			bossCount = waveNumber / WitherWaveInterval;
 			bossType = PlayerCharacter.Type.Wither;
 		}
-		else if (waveNumber % 10 == 0)
+		else if (waveNumber % WitherSkeletonWaveInterval == 0)
 		{
-			bossCount = waveNumber / 10;
+			bossCount = waveNumber / WitherSkeletonWaveInterval;
 			bossType = PlayerCharacter.Type.WitherSkeleton;
 		}
 		else
 		{
-			bossCount = waveNumber / 5;
+			bossCount = waveNumber / SpiderJockeyWaveInterval;
 			bossType = PlayerCharacter.Type.SpiderJockey;
 		}
 
