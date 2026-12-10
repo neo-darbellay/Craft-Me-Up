@@ -10,7 +10,6 @@ public partial class WaveManager : Node
 	private const int FallbackSpawnDistanceInTiles = 2;
 	private const double InitialGracePeriodSeconds = 3.0;
 	private const double BetweenWaveGracePeriodSeconds = 3.0;
-	private const double MobSpawnCooldownSeconds = 1.0;
 
 	private static readonly EnemyTypeWeight[] NormalEnemyTypes =
 	{
@@ -23,6 +22,19 @@ public partial class WaveManager : Node
 
 	[Export]
 	public PackedScene EnemyScene;
+
+	[ExportGroup("Mob spawn cooldown")]
+	/// <summary>Seconds between two spawns in wave 1 (a small random delay is added on top)</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float StartingMobSpawnCooldown = 1.0f;
+
+	/// <summary>How much the cooldown shrinks with each wave</summary>
+	[Export(PropertyHint.Range, "0,0.5,0.005,suffix:s")]
+	public float MobSpawnCooldownReductionPerWave = 0.02f;
+
+	/// <summary>The cooldown never goes below this (before the random delay)</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float MinimumMobSpawnCooldown = 0.25f;
 
 	private readonly RandomNumberGenerator _random = new();
 	private readonly List<PlayerCharacter.Type> _pendingEnemies = new();
@@ -137,6 +149,27 @@ public partial class WaveManager : Node
 				_timer = BetweenWaveGracePeriodSeconds;
 				break;
 		}
+	}
+
+
+	/// <summary>Back to wave 1 with no score and no enemies (after a respawn)</summary>
+	public void Reset()
+	{
+		if (_player == null || _hud == null)
+			return;
+
+		_activeEnemies.Clear();
+		_pendingEnemies.Clear();
+		_spawnedCells.Clear();
+		_nextEnemyIndex = 0;
+
+		CurrentWave = 1;
+		Score = 0;
+		_hud.SetWaveNumber(CurrentWave);
+		_hud.SetScore(Score);
+
+		_state = WaveState.WaitingToStart;
+		_timer = InitialGracePeriodSeconds;
 	}
 
 
@@ -256,7 +289,11 @@ public partial class WaveManager : Node
 		}
 		else
 		{
-			_timer = MobSpawnCooldownSeconds;
+			float cooldown = Mathf.Max(
+				MinimumMobSpawnCooldown,
+				StartingMobSpawnCooldown - (CurrentWave - 1) * MobSpawnCooldownReductionPerWave);
+
+			_timer = cooldown + _random.RandfRange(0.1f, 0.5f);
 		}
 	}
 

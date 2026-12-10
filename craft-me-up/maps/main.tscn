@@ -47,3 +47,5 @@ script = ExtResource("12_gamehud")
 [node name="WaveManager" type="Node" parent="." unique_id=1500000004]
 script = ExtResource("14_wavemanager")
 EnemyScene = ExtResource("13_enemy")
+MobSpawnCooldownReductionPerWave = 0.01
+MinimumMobSpawnCooldown = 0.1
