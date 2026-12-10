@@ -58,6 +58,7 @@ public partial class WaveManager : Node
 	private TileMapLayer _obstacles;
 	private int _nextEnemyIndex;
 	private double _timer;
+	private ulong _lastTimerTick;
 	private WaveState _state = WaveState.Finished;
 
 	// The current wave has bosses: the world is rebuilt once the wave is cleared
@@ -80,6 +81,7 @@ public partial class WaveManager : Node
 
 	public override void _Ready()
 	{
+		ProcessMode = ProcessModeEnum.Always;
 		_world = GetParent() as Node2D;
 		if (_world == null)
 		{
@@ -125,11 +127,27 @@ public partial class WaveManager : Node
 
 		_state = WaveState.WaitingToStart;
 		_timer = InitialGracePeriodSeconds;
+		_lastTimerTick = Time.GetTicksMsec();
+	}
+
+
+	private double ConsumeRealDelta()
+	{
+		ulong now = Time.GetTicksMsec();
+		double elapsed = (now - _lastTimerTick) / 1000.0;
+		_lastTimerTick = now;
+		return elapsed;
 	}
 
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (GetTree().Paused)
+		{
+			_lastTimerTick = Time.GetTicksMsec();
+			return;
+		}
+
 		if (_state == WaveState.Finished)
 			return;
 
@@ -138,7 +156,7 @@ public partial class WaveManager : Node
 
 		if (_timer > 0)
 		{
-			_timer -= delta;
+			_timer -= ConsumeRealDelta();
 			if (_timer > 0)
 				return;
 		}
@@ -200,6 +218,7 @@ public partial class WaveManager : Node
 
 		_state = WaveState.WaitingToStart;
 		_timer = InitialGracePeriodSeconds;
+		_lastTimerTick = Time.GetTicksMsec();
 	}
 
 

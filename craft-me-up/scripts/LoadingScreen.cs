@@ -35,7 +35,7 @@ public partial class LoadingScreen : CanvasLayer
     private Label _label;
     private readonly Dictionary<string, Texture2D> _backgrounds = new();
     private Texture2D _defaultBackground;
-    private double _elapsed;
+    private ulong _dotStartTicks;
 
 
     public override void _Ready()
@@ -99,6 +99,8 @@ public partial class LoadingScreen : CanvasLayer
         // Reserve the width of the longest text (3 dots), so the label doesn't shift as the dots change
         float width = _label.GetThemeFont("font").GetStringSize(BaseText + "...", HorizontalAlignment.Left, -1, FontSize).X;
         _label.CustomMinimumSize = new Vector2(width + 4f, 0f);
+
+        _dotStartTicks = Time.GetTicksMsec();
     }
 
 
@@ -115,9 +117,9 @@ public partial class LoadingScreen : CanvasLayer
         if (!Visible)
             return;
 
-        _elapsed += delta;
+        double elapsed = (Time.GetTicksMsec() - _dotStartTicks) / 1000.0;
 
-        int dots = (int)(_elapsed / DotInterval) % 3 + 1;
+        int dots = (int)(elapsed / DotInterval) % 3 + 1;
         _label.Text = BaseText + new string('.', dots);
 
         _background.Size = GetViewport().GetVisibleRect().Size / BackgroundTileScale;
@@ -136,7 +138,7 @@ public partial class LoadingScreen : CanvasLayer
         IsActive = true;
 
         _background.Texture = GetBackground(biome);
-        _elapsed = 0;
+        _dotStartTicks = Time.GetTicksMsec();
         _label.Text = BaseText + ".";
         Visible = true;
 
@@ -153,7 +155,7 @@ public partial class LoadingScreen : CanvasLayer
         double remaining = MinimumDuration - (Time.GetTicksMsec() - start) / 1000.0;
 
         if (remaining > 0)
-            await ToSignal(tree.CreateTimer(remaining, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+            await Task.Delay(Mathf.CeilToInt(remaining * 1000f));
 
         Visible = false;
         tree.Paused = false;
