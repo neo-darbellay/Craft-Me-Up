@@ -36,6 +36,18 @@ public partial class MenuDemo : Node
 	private const float SpawnInset = 20f;
 	private const float MinSpawnDistance = 160f;
 
+	// Fleeing: when too much is going on around the bot, it runs to the most open part of the screen
+	private const float FleeRadius = 300f;          // threats closer than this add to the pressure
+	private const float FleeStartPressure = 2.0f;   // pressure that makes the bot flee...
+	private const float FleeStopPressure = 1.0f;    // ...and the one below which it calms down
+	private const float FleeRethinkTime = 0.6f;     // seconds between two looks for the most open spot
+	private const float FleeGridStep = 60f;         // spacing of the spots that are compared
+	private const float FleeEdgeMargin = 70f;       // never flee closer than this to the screen's edge
+	private const float FleeTargetWeight = 0.06f;   // how much the dodging cost cares about the open spot (wandering: 0.015)
+
+	// The Overrun scenario is made to kill the bot (it's how the show loops): set to true to let it flee there too
+	private const bool FleeInOverrun = false;
+
 	private readonly record struct Threat(Vector2 Position, Vector2 Velocity, float Radius, float Reach, float HitCost);
 
 	private static readonly PlayerCharacter.Type[] SiegeTypes =
@@ -71,6 +83,8 @@ public partial class MenuDemo : Node
 	private Vector2 _lastDirection;
 	private Vector2 _wanderTarget;
 	private float _wanderTimer;
+	private bool _fleeing;
+	private float _fleeTimer;
 	private int _lastLives;
 	private float _healTimer;
 
@@ -168,6 +182,7 @@ public partial class MenuDemo : Node
 		// Shots still in the air when the bot comes back are removed
 		ClearActors();
 
+		_fleeing = false;
 		_bot.ProcessMode = ProcessModeEnum.Inherit;
 		_bot.CollisionLayer = 1u;
 		_bot.Visible = true;
@@ -439,6 +454,7 @@ public partial class MenuDemo : Node
 	{
 		_threats.Clear();
 		float nearest = float.MaxValue;
+		float pressure = 0f;
 		Vector2 botPosition = _bot.GlobalPosition;
 
 		_cardArea = GetCardArea();
@@ -454,6 +470,9 @@ public partial class MenuDemo : Node
 			float distance = botPosition.DistanceTo(enemy.GlobalPosition);
 			nearest = Mathf.Min(nearest, distance);
 
+			if (distance < FleeRadius)
+				pressure += 1f - distance / FleeRadius;
+
 			if (distance < 500f)
 				_threats.Add(new Threat(enemy.GlobalPosition, enemy.Velocity, RadiusOf(enemy), 4f, 50f));
 		}
@@ -463,9 +482,17 @@ public partial class MenuDemo : Node
 			if (node is not Projectile shot || shot.FromPlayer || shot.IsQueuedForDeletion())
 				continue;
 
-			if (botPosition.DistanceTo(shot.GlobalPosition) < 500f)
+			float shotDistance = botPosition.DistanceTo(shot.GlobalPosition);
+
+			// Shots weigh half as much as enemies
+			if (shotDistance < FleeRadius)
+				pressure += 0.5f * (1f - shotDistance / FleeRadius);
+
+			if (shotDistance < 500f)
 				_threats.Add(new Threat(shot.GlobalPosition, shot.TravelVelocity, RadiusOf(shot), 2.5f, 80f));
 		}
+
+		UpdateFleeing(pressure);
 
 		_bot.BotMove = Steer(dt);
 
@@ -482,6 +509,82 @@ public partial class MenuDemo : Node
 	}
 
 
+	/// <summary>Starts or stops fleeing, with a gap between the two thresholds so it doesn't flicker</summary>
+	private void UpdateFleeing(float pressure)
+	{
+		bool canFlee = FleeInOverrun || _scenario != Scenario.Overrun;
+
+		if (!canFlee)
+		{
+			_fleeing = false;
+		}
+		else if (!_fleeing && pressure >= FleeStartPressure)
+		{
+			_fleeing = true;
+			_fleeTimer = 0f;   // pick the spot right away
+		}
+		else if (_fleeing && pressure <= FleeStopPressure)
+		{
+			_fleeing = false;
+			_wanderTimer = 0f;   // back to roaming
+		}
+	}
+
+
+	/// <summary>
+	/// The most open spot on screen: compares a grid of spots, preferring few threats nearby,
+	/// a way there that doesn't go through them, a short trip and some distance from the edges.
+	/// </summary>
+	private Vector2 FindOpenArea()
+	{
+		Rect2 view = _menu.GetViewportRect();
+		Rect2 area = view.Grow(-FleeEdgeMargin);
+		Vector2 from = _bot.GlobalPosition;
+
+		Vector2 best = from;
+		float bestScore = float.MaxValue;
+
+		for (float y = area.Position.Y; y <= area.End.Y; y += FleeGridStep)
+		{
+			for (float x = area.Position.X; x <= area.End.X; x += FleeGridStep)
+			{
+				Vector2 spot = new(x, y);
+
+				if (_cardArea.HasValue && _cardArea.Value.HasPoint(spot))
+					continue;
+
+				float score = 0f;
+
+				foreach (Threat threat in _threats)
+				{
+					float distance = spot.DistanceTo(threat.Position);
+					score += 1f / (1f + distance * distance / 10000f);
+
+					// Running through a threat to get there is worse than going around it
+					Vector2 closest = Geometry2D.GetClosestPointToSegment(threat.Position, from, spot);
+					if (closest.DistanceTo(threat.Position) < threat.Radius + BotRadius + 30f)
+						score += 0.6f;
+				}
+
+				float edge = Mathf.Min(
+					Mathf.Min(spot.X - view.Position.X, view.End.X - spot.X),
+					Mathf.Min(spot.Y - view.Position.Y, view.End.Y - spot.Y));
+
+				score += Mathf.Max(0f, 1f - edge / 150f);   // corners and edges feel trapped
+				score += from.DistanceTo(spot) * 0.004f;    // closer is better, all else equal
+
+				if (score < bestScore)
+				{
+					bestScore = score;
+					best = spot;
+				}
+			}
+		}
+
+		return best;
+	}
+
+
 	/// <summary>
 	/// Tries a direction every 15 degrees (and standing still), simulates the next 0.6 s of each
 	/// against where the enemies and projectiles will be, and takes the cheapest one.
@@ -493,21 +596,34 @@ public partial class MenuDemo : Node
 		Vector2 position = _bot.GlobalPosition;
 		float speed = _bot.BaseSpeed;
 
-		_wanderTimer -= dt;
-		if (_wanderTimer <= 0f || position.DistanceTo(_wanderTarget) < 20f)
+		if (_fleeing)
 		{
-			Rect2 wanderArea = view.Grow(-80f);
-			for (int attempt = 0; attempt < 12; attempt++)
+			// Same target slot as the wandering, but picked for being the most open spot
+			_fleeTimer -= dt;
+			if (_fleeTimer <= 0f || position.DistanceTo(_wanderTarget) < 20f)
 			{
-				_wanderTarget = new Vector2(
-					_rng.RandfRange(wanderArea.Position.X, wanderArea.End.X),
-					_rng.RandfRange(wanderArea.Position.Y, wanderArea.End.Y));
-
-				if (!_cardArea.HasValue || !_cardArea.Value.HasPoint(_wanderTarget))
-					break;
+				_wanderTarget = FindOpenArea();
+				_fleeTimer = FleeRethinkTime;
 			}
+		}
+		else
+		{
+			_wanderTimer -= dt;
+			if (_wanderTimer <= 0f || position.DistanceTo(_wanderTarget) < 20f)
+			{
+				Rect2 wanderArea = view.Grow(-80f);
+				for (int attempt = 0; attempt < 12; attempt++)
+				{
+					_wanderTarget = new Vector2(
+						_rng.RandfRange(wanderArea.Position.X, wanderArea.End.X),
+						_rng.RandfRange(wanderArea.Position.Y, wanderArea.End.Y));
 
-			_wanderTimer = _rng.RandfRange(2f, 4f);
+					if (!_cardArea.HasValue || !_cardArea.Value.HasPoint(_wanderTarget))
+						break;
+				}
+
+				_wanderTimer = _rng.RandfRange(2f, 4f);
+			}
 		}
 
 		float bestCost = float.MaxValue;
@@ -549,7 +665,7 @@ public partial class MenuDemo : Node
 
 			Vector2 end = position + direction * speed * Steps * StepTime;
 
-			cost += end.DistanceTo(_wanderTarget) * 0.015f;   // roam instead of standing in the middle
+			cost += end.DistanceTo(_wanderTarget) * (_fleeing ? FleeTargetWeight : 0.015f);   // roam (or flee) instead of standing in the middle
 			cost += (direction - _lastDirection).Length() * 0.3f;   // no jittering
 
 			if (cost < bestCost)
