@@ -116,7 +116,7 @@ public partial class MenuDemo : Node
 				_stateTimer -= dt;
 				if (_stateTimer <= 0f)
 				{
-					ClearActors();
+					ClearActors(includeProjectiles: false);
 					_state = State.Respawning;
 					_stateTimer = RespawnDelay;
 				}
@@ -159,13 +159,15 @@ public partial class MenuDemo : Node
 				enemy.Target = null;
 		}
 
-		foreach (Node node in GetTree().GetNodesInGroup("projectiles"))
-			node.ProcessMode = ProcessModeEnum.Disabled;
+		// Projectiles keep flying, only the enemies stop
 	}
 
 
 	private void RespawnBot()
 	{
+		// Shots still in the air when the bot comes back are removed
+		ClearActors();
+
 		_bot.ProcessMode = ProcessModeEnum.Inherit;
 		_bot.CollisionLayer = 1u;
 		_bot.Visible = true;
@@ -235,10 +237,13 @@ public partial class MenuDemo : Node
 	}
 
 
-	private void ClearActors()
+	private void ClearActors(bool includeProjectiles = true)
 	{
 		foreach (Node node in GetTree().GetNodesInGroup("enemies"))
 			node.QueueFree();
+
+		if (!includeProjectiles)
+			return;
 
 		foreach (Node node in GetTree().GetNodesInGroup("projectiles"))
 			node.QueueFree();
