@@ -27,6 +27,22 @@ public partial class Enemy : CharacterBody2D
 	[Export]
 	public PlayerCharacter Target;
 
+	[ExportGroup("Hurt")]
+	/// <summary>How long the red flash after a hit lasts (seconds)</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float HurtDuration = 0.5f;
+
+	[Export]
+	public Color HurtTint = new(1f, 0.3f, 0.3f);
+
+	/// <summary>Turns the invincibility frames after a hit on or off (off for enemies)</summary>
+	[Export]
+	public bool InvincibilityEnabled = false;
+
+	/// <summary>How long hits are ignored after a hit (seconds), independent of the red flash</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float InvincibilityDuration = 0.5f;
+
 	/// <summary>
 	/// Set by the menu show: the enemy walks around ForbiddenArea (the menu card) and
 	/// stays inside StayInside (the visible screen)
@@ -54,6 +70,9 @@ public partial class Enemy : CharacterBody2D
 	private float _attackTimer;
 
 	private Sprite2D _sprite;
+	private Color _baseTint = Colors.White;
+	private Timer _hurtTimer;
+	private Timer _invincibilityTimer;
 	private CollisionShape2D _collisionShape;
 
 	// Texture name, size in tiles (1 = the player's size, whatever the texture's
@@ -92,6 +111,14 @@ public partial class Enemy : CharacterBody2D
 		Target ??= GetTree().GetFirstNodeInGroup("player") as PlayerCharacter;
 
 		ApplyType();
+		_baseTint = _sprite.Modulate;
+
+		_hurtTimer = new Timer { OneShot = true };
+		_hurtTimer.Timeout += () => _sprite.Modulate = _baseTint;
+		AddChild(_hurtTimer);
+
+		_invincibilityTimer = new Timer { OneShot = true };
+		AddChild(_invincibilityTimer);
 
 		if (IsBoss)
 		{
@@ -122,7 +149,7 @@ public partial class Enemy : CharacterBody2D
 				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Small, maxDistanceInTiles: 6);
 				break;
 			case PlayerCharacter.Type.Baby_Zombie:
-				Setup(lives: 2, speed: 1f, score: 4, cooldown: 0.6f);
+				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f);
 				break;
 			case PlayerCharacter.Type.Blaze:
 				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, projectile: Projectile.Type.Fireball_Small, maxDistanceInTiles: 9);
@@ -342,7 +369,20 @@ public partial class Enemy : CharacterBody2D
 		if (Lives <= 0)
 			return;
 
+		if (InvincibilityEnabled && !_invincibilityTimer.IsStopped())
+			return;
+
 		Lives -= amount;
+
+		if (Lives > 0)
+		{
+			_hurtTimer.Start(HurtDuration);
+
+			if (InvincibilityEnabled)
+				_invincibilityTimer.Start(InvincibilityDuration);
+
+			_sprite.Modulate = _baseTint * HurtTint;
+		}
 
 		if (IsBoss)
 		{

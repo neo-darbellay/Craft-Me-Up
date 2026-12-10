@@ -31,6 +31,22 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Export]
 	public Type CharType = Type.Player;
 
+	[ExportGroup("Hurt")]
+	/// <summary>How long the red flash after a hit lasts (seconds)</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float HurtDuration = 0.5f;
+
+	[Export]
+	public Color HurtTint = new(1f, 0.3f, 0.3f);
+
+	/// <summary>Turns the invincibility frames after a hit on or off (on for the player)</summary>
+	[Export]
+	public bool InvincibilityEnabled = true;
+
+	/// <summary>How long hits are ignored after a hit (seconds), independent of the red flash</summary>
+	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
+	public float InvincibilityDuration = 0.5f;
+
 	[ExportGroup("Footsteps")]
 	[Export]
 	public PackedScene FootstepScene;
@@ -86,6 +102,11 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Export]
 	public Color AimArrowColor = Colors.White;
 
+	private Sprite2D _sprite;
+	private Color _baseModulate = Colors.White;
+	private Timer _hurtTimer;
+	private Timer _invincibilityTimer;
+
 	private float _distanceSinceStep = 0.0f;
 	private bool _leftFoot = true;
 
@@ -136,6 +157,13 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		// Lets enemies find their target
 		AddToGroup("player");
+
+		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
+		if (_sprite != null)
+			_baseModulate = _sprite.Modulate;
+
+		_hurtTimer = CreateTimer(ClearHurt);
+		_invincibilityTimer = CreateTimer(null);
 
 		_aimIndicator = GetNodeOrNull<Line2D>("AimIndicator");
 		_aimArrow = GetNodeOrNull<Polygon2D>("AimArrow");
@@ -313,11 +341,49 @@ public partial class PlayerCharacter : CharacterBody2D
 		if (Lives <= 0 || amount <= 0)
 			return;
 
+		// Invincibility frames: no new damage until the timer runs out
+		if (InvincibilityEnabled && !_invincibilityTimer.IsStopped())
+			return;
+
 		Lives = Mathf.Max(0, Lives - amount);
 		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
 
 		if (Lives <= 0)
 			EmitSignal(SignalName.Died);
+		else
+			StartHurt();
+	}
+
+
+	private Timer CreateTimer(System.Action onTimeout)
+	{
+		Timer timer = new() { OneShot = true };
+
+		if (onTimeout != null)
+			timer.Timeout += onTimeout;
+
+		AddChild(timer);
+		return timer;
+	}
+
+
+	private void StartHurt()
+	{
+		_hurtTimer.Start(HurtDuration);
+
+		if (InvincibilityEnabled)
+			_invincibilityTimer.Start(InvincibilityDuration);
+
+		if (_sprite != null)
+			_sprite.Modulate = _baseModulate * HurtTint;
+	}
+
+
+	/// <summary>Ends the red flash (when its timer runs out, or on respawn)</summary>
+	private void ClearHurt()
+	{
+		if (_sprite != null)
+			_sprite.Modulate = _baseModulate;
 	}
 
 
@@ -341,6 +407,9 @@ public partial class PlayerCharacter : CharacterBody2D
 		_distanceSinceStep = 0f;
 		_arrowCooldownTimer = 0f;
 		_fireballCooldownTimer = 0f;
+		_hurtTimer.Stop();
+		_invincibilityTimer.Stop();
+		ClearHurt();
 		ResetInputs();
 		Lives = MaxLives;
 		EmitSignal(SignalName.HealthChanged, Lives, MaxLives);
