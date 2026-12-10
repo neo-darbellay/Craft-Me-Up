@@ -5,9 +5,9 @@ public partial class WorldGenerator : Node
 {
 	private const int TileSize = 16;
 	private const int ChunkSize = 16;
-	private const int ObstacleHealthPerChunk = 160;
-	private const float MinimumObstacleDensityMultiplier = 0.5f;
-	private const float MaximumObstacleDensityMultiplier = 1.5f;
+	private const int ObstacleHealthPerChunk = 60;
+	private const float MinimumObstacleDensityMultiplier = 0.25f;
+	private const float MaximumObstacleDensityMultiplier = 2f;
 
 	private const int BedrockSource = 0;
 	private const int SandSource = 1;
