@@ -9,49 +9,27 @@ public partial class WorldGenerator : Node
 	private const float MinimumObstacleDensityMultiplier = 0.25f;
 	private const float MaximumObstacleDensityMultiplier = 2f;
 
-	private const int BedrockSource = 0;
-	private const int SandSource = 1;
-	private const int StoneSource = 2;
-	private const int JungleGrassSource = 3;
-	private const int PlainsGrassSource = 4;
-
-	private const int CobblestoneObstacleSource = 0;
-	private const int DirtObstacleSource = 1;
-	private const int WoodObstacleSource = 3;
-
-	private const int JungleLeavesSource = 0;
-	private const int PlainsLeavesSource = 1;
-
 	[Export(PropertyHint.Range, "16,512,16")]
 	public int MapSizeInTiles = 256;
 
-	[ExportGroup("Biome weights")]
-	[Export(PropertyHint.Range, "0,100,1")]
-	public int PlainsWeight = 50;
-
-	[Export(PropertyHint.Range, "0,100,1")]
-	public int JungleWeight = 30;
-
-	[Export(PropertyHint.Range, "0,100,1")]
-	public int DesertWeight = 15;
-
-	[Export(PropertyHint.Range, "0,100,1")]
-	public int MountainWeight = 5;
-
 	private readonly RandomNumberGenerator _random = new();
 
-	private readonly record struct ObstacleDefinition(int Source, int Health);
-
-	private readonly record struct BiomeDefinition(
-		string Name,
-		int Weight,
-		int GroundSource,
-		int LeavesSource,
-		int FoliageChancePercent,
-		ObstacleDefinition[] Obstacles);
+	// Set by PrepareNextBiome: the biome the next Generate() builds
+	private Biome _nextBiome;
 
 
 	public override void _Ready() => Generate();
+
+
+	/// <summary>
+	/// Picks the biome of the next Generate() right now, so the loading screen can show it.
+	/// </summary>
+	/// <returns>The biome, null if none could be chosen</returns>
+	public Biome PrepareNextBiome()
+	{
+		_nextBiome = Biomes.PickRandom(_random);
+		return _nextBiome;
+	}
 
 
 	/// <summary>(Re)generates the whole map and puts the player back in the middle of it</summary>
@@ -65,8 +43,10 @@ public partial class WorldGenerator : Node
 
 		_random.Randomize();
 
-		BiomeDefinition[] biomes = CreateBiomes();
-		if (!TryChooseBiome(biomes, out BiomeDefinition biome))
+		Biome biome = _nextBiome ?? Biomes.PickRandom(_random);
+		_nextBiome = null;
+
+		if (biome == null)
 			return;
 
 		int mapSize = MapSizeInTiles;
@@ -99,65 +79,7 @@ public partial class WorldGenerator : Node
 	}
 
 
-	private BiomeDefinition[] CreateBiomes()
-	{
-		return new[]
-		{
-			new BiomeDefinition(
-				"Plains", ClampWeight(PlainsWeight), PlainsGrassSource, PlainsLeavesSource, 4,
-				new[] { new ObstacleDefinition(WoodObstacleSource, 10) }),
-			new BiomeDefinition(
-				"Jungle", ClampWeight(JungleWeight), JungleGrassSource, JungleLeavesSource, 12,
-				new[]
-				{
-					new ObstacleDefinition(WoodObstacleSource, 10),
-					new ObstacleDefinition(DirtObstacleSource, 5)
-				}),
-			new BiomeDefinition(
-				"Desert", ClampWeight(DesertWeight), SandSource, -1, 0,
-				new[] { new ObstacleDefinition(DirtObstacleSource, 5) }),
-			new BiomeDefinition(
-				"Mountain", ClampWeight(MountainWeight), StoneSource, -1, 0,
-				new[] { new ObstacleDefinition(CobblestoneObstacleSource, 25) })
-		};
-	}
-
-	private static int ClampWeight(int weight) => System.Math.Clamp(weight, 0, 100);
-
-
-	private bool TryChooseBiome(BiomeDefinition[] biomes, out BiomeDefinition selected)
-	{
-		long totalWeight = 0;
-		foreach (BiomeDefinition biome in biomes)
-			totalWeight += System.Math.Max(0, biome.Weight);
-
-		if (totalWeight == 0)
-		{
-			GD.PushError("WorldGenerator needs at least one biome with a positive weight.");
-			selected = default;
-			return false;
-		}
-
-		int roll = _random.RandiRange(0, (int)totalWeight - 1);
-
-		foreach (BiomeDefinition biome in biomes)
-		{
-			if (roll < biome.Weight)
-			{
-				selected = biome;
-				return true;
-			}
-
-			roll -= biome.Weight;
-		}
-
-		GD.PushError("WorldGenerator could not select a biome from the configured weights.");
-		selected = default;
-		return false;
-	}
-
-
-	private void GenerateGround(TileMapLayer ground, BiomeDefinition biome, int mapSize)
+	private void GenerateGround(TileMapLayer ground, Biome biome, int mapSize)
 	{
 		for (int y = 0; y < mapSize; y++)
 		{
@@ -177,17 +99,17 @@ public partial class WorldGenerator : Node
 	{
 		for (int i = -1; i <= mapSize; i++)
 		{
-			ground.SetCell(new Vector2I(i, -1), BedrockSource, Vector2I.Zero);
-			ground.SetCell(new Vector2I(i, mapSize), BedrockSource, Vector2I.Zero);
-			ground.SetCell(new Vector2I(-1, i), BedrockSource, Vector2I.Zero);
-			ground.SetCell(new Vector2I(mapSize, i), BedrockSource, Vector2I.Zero);
+			ground.SetCell(new Vector2I(i, -1), Biomes.Ground.Bedrock, Vector2I.Zero);
+			ground.SetCell(new Vector2I(i, mapSize), Biomes.Ground.Bedrock, Vector2I.Zero);
+			ground.SetCell(new Vector2I(-1, i), Biomes.Ground.Bedrock, Vector2I.Zero);
+			ground.SetCell(new Vector2I(mapSize, i), Biomes.Ground.Bedrock, Vector2I.Zero);
 		}
 	}
 
 
 	private void GenerateObstacles(
 		TileMapLayer obstacles,
-		BiomeDefinition biome,
+		Biome biome,
 		HashSet<Vector2I> occupied,
 		int mapSize)
 	{
@@ -259,7 +181,7 @@ public partial class WorldGenerator : Node
 
 	private void GenerateFoliage(
 		TileMapLayer foliage,
-		BiomeDefinition biome,
+		Biome biome,
 		HashSet<Vector2I> occupied,
 		int mapSize)
 	{

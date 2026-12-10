@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 public partial class WaveManager : Node
 {
@@ -11,9 +12,8 @@ public partial class WaveManager : Node
 	private const double InitialGracePeriodSeconds = 3.0;
 	private const double BetweenWaveGracePeriodSeconds = 3.0;
 
-	// A boss wave happens every N waves. When several apply, the biggest boss replaces the smaller
-	// ones (wave 50 has Dragons only), and the number of bosses is wave / N. Keep each interval a
-	// multiple of the smaller ones, or a boss wave can get skipped.
+	// A boss wave happens every N waves. When several apply, the biggest boss replaces the smaller, and the number of bosses is wave / N
+	// Keep each interval a multiple of the smaller ones, or a boss wave can get skipped
 	private const int SpiderJockeyWaveInterval = 10;
 	private const int WitherSkeletonWaveInterval = 20;
 	private const int WitherWaveInterval = 50;
@@ -52,6 +52,7 @@ public partial class WaveManager : Node
 	private Node2D _world;
 	private PlayerCharacter _player;
 	private GameHud _hud;
+	private LoadingScreen _loadingScreen;
 	private WorldGenerator _worldGenerator;
 	private TileMapLayer _ground;
 	private TileMapLayer _obstacles;
@@ -59,7 +60,10 @@ public partial class WaveManager : Node
 	private double _timer;
 	private WaveState _state = WaveState.Finished;
 
-	public int CurrentWave { get; private set; } = 1;
+	// The current wave has bosses: the world is rebuilt once the wave is cleared
+	private bool _waveHasBoss;
+
+	public int CurrentWave { get; private set; } = 10;
 	public int Score { get; private set; }
 
 	private enum WaveState
@@ -67,6 +71,7 @@ public partial class WaveManager : Node
 		WaitingToStart,
 		Spawning,
 		WaitingForEnemies,
+		RegeneratingWorld,
 		Finished
 	}
 
@@ -84,6 +89,7 @@ public partial class WaveManager : Node
 
 		_player = _world.GetNodeOrNull<PlayerCharacter>("Player");
 		_hud = _world.GetNodeOrNull<GameHud>("GameHud");
+		_loadingScreen = _world.GetNodeOrNull<LoadingScreen>("LoadingScreen");
 		_worldGenerator = _world.GetNodeOrNull<WorldGenerator>("WorldGenerator");
 		_ground = _world.GetNodeOrNull<TileMapLayer>("Ground");
 		_obstacles = _world.GetNodeOrNull<TileMapLayer>("ObstacleLayer");
@@ -152,10 +158,23 @@ public partial class WaveManager : Node
 				if (_activeEnemies.Count > 0)
 					return;
 
+				_player.Heal(1);
+
 				CurrentWave++;
 				_hud.SetWaveNumber(CurrentWave);
+
+				if (_waveHasBoss)
+				{
+					// Fire and forget: the state stays RegeneratingWorld until it's done
+					_ = RegenerateWorldAsync();
+					break;
+				}
+
 				_state = WaveState.WaitingToStart;
 				_timer = BetweenWaveGracePeriodSeconds;
+				break;
+
+			case WaveState.RegeneratingWorld:
 				break;
 		}
 	}
@@ -172,6 +191,7 @@ public partial class WaveManager : Node
 		_spawnedCells.Clear();
 		_nextEnemyIndex = 0;
 
+		_waveHasBoss = false;
 		CurrentWave = 1;
 		Score = 0;
 		_hud.SetWaveNumber(CurrentWave);
@@ -180,6 +200,43 @@ public partial class WaveManager : Node
 
 		_state = WaveState.WaitingToStart;
 		_timer = InitialGracePeriodSeconds;
+	}
+
+
+	/// <summary>
+	/// Rebuilds the map behind the loading screen (waves, score and coins are untouched), then
+	/// starts the usual pause before the next wave.
+	/// </summary>
+	private async Task RegenerateWorldAsync()
+	{
+		_state = WaveState.RegeneratingWorld;
+		_waveHasBoss = false;
+
+		if (_loadingScreen != null)
+		{
+			Biome biome = _worldGenerator.PrepareNextBiome();
+			await _loadingScreen.RunAsync(biome, RegenerateWorld);
+		}
+		else
+		{
+			RegenerateWorld();
+		}
+
+		_state = WaveState.WaitingToStart;
+		_timer = BetweenWaveGracePeriodSeconds;
+	}
+
+
+	private void RegenerateWorld()
+	{
+		// Shots still flying would end up inside the new map
+		foreach (Node shot in GetTree().GetNodesInGroup("projectiles"))
+			shot.QueueFree();
+
+		_spawnedCells.Clear();
+
+		// Also puts the player back in the middle of the new map
+		_worldGenerator.Generate();
 	}
 
 
@@ -207,7 +264,9 @@ public partial class WaveManager : Node
 			remainingEnemyBudget -= System.Math.Max(1, selected.Weight);
 		}
 
+		int enemiesBeforeBosses = _pendingEnemies.Count;
 		AddBossesForWave(CurrentWave);
+		_waveHasBoss = _pendingEnemies.Count > enemiesBeforeBosses;
 		UpdateEnemiesRemaining();
 	}
 

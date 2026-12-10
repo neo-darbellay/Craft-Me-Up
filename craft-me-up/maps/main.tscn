@@ -12,7 +12,8 @@
 [ext_resource type="Script" uid="uid://cv183oy7if2v5" path="res://scripts/GameHud.cs" id="12_gamehud"]
 [ext_resource type="PackedScene" uid="uid://bgdh5mbc0dru3" path="res://assets/Enemy.tscn" id="13_enemy"]
 [ext_resource type="Script" uid="uid://dtqbcw0ok1qjs" path="res://scripts/WaveManager.cs" id="14_wavemanager"]
-[ext_resource type="Script" uid="uid://baycal10e3rph" path="res://scripts/OffscreenIndicators.cs" id="15_offscreen"]
+[ext_resource type="Script" path="res://scripts/OffscreenIndicators.cs" id="15_offscreen"]
+[ext_resource type="Script" path="res://scripts/LoadingScreen.cs" id="16_loading"]
 
 [node name="World" type="Node2D" unique_id=1099094845]
 
@@ -53,3 +54,6 @@ script = ExtResource("14_wavemanager")
 EnemyScene = ExtResource("13_enemy")
 MobSpawnCooldownReductionPerWave = 0.01
 MinimumMobSpawnCooldown = 0.1
+
+[node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=1500000006]
+script = ExtResource("16_loading")

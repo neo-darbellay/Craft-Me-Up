@@ -2,7 +2,8 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Shared pathfinding for ground enemies: one flow field computed outward from the target, so any number of enemies can ask "which way do I go?" for the price of one search.
+/// Shared pathfinding for ground enemies: one Dijkstra "flow field" computed outward from the
+/// target, so any number of enemies can ask "which way do I go?" for the price of one search.
 ///
 /// - Bedrock / off-map cells and invincible obstacles are walls.
 /// - Destructible obstacles are passable but expensive (cost grows with their health), so an
@@ -14,7 +15,6 @@ using System.Collections.Generic;
 /// </summary>
 public partial class PathField : Node2D
 {
-    private const int BedrockSource = 0;
     private const float DiagonalCost = 1.4142f;
     private const float NearWallCost = 0.5f;
     private const float ObstacleBaseCost = 4f;
@@ -46,6 +46,7 @@ public partial class PathField : Node2D
     private Vector2I _origin;     // map cell of window index (0, 0)
     private Vector2I _targetCell;
     private int _lastVersion = -1;
+    private int _lastGeneration = -1;
     private float _sinceRefresh;
     private bool _dirty = true;
 
@@ -94,7 +95,7 @@ public partial class PathField : Node2D
 
         Vector2I cell = WorldToCell(_target.GlobalPosition);
 
-        if (cell != _targetCell || _obstacles.Version != _lastVersion || _dirty || _sinceRefresh > 1f)
+        if (cell != _targetCell || _obstacles.Version != _lastVersion || _obstacles.Generation != _lastGeneration || _dirty || _sinceRefresh > 1f)
             Recompute(cell);
     }
 
@@ -118,7 +119,7 @@ public partial class PathField : Node2D
     {
         int ground = _ground.GetCellSourceId(cell);
 
-        if (ground == -1 || ground == BedrockSource)
+        if (ground == -1 || ground == Biomes.Ground.Bedrock)
             return float.PositiveInfinity;
 
         if (_obstacles.GetCellSourceId(cell) == -1)
@@ -137,6 +138,7 @@ public partial class PathField : Node2D
         _sinceRefresh = 0f;
         _dirty = false;
         _lastVersion = _obstacles.Version;
+        _lastGeneration = _obstacles.Generation;
         _targetCell = targetCell;
         _origin = targetCell - new Vector2I(Radius, Radius);
 

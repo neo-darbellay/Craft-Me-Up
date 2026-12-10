@@ -14,11 +14,15 @@ public partial class ObstacleLayer : TileMapLayer
 	public void ResetHealth()
 	{
 		_health.Clear();
-		Version++;
+		Version = 0;
+		Generation++;
 	}
 
-	/// <summary>Goes up each time an obstacle is destroyed, so the PathField knows to recompute</summary>
+	/// <summary>Goes up each time an obstacle is destroyed (back to 0 for a new world), so the PathField knows to recompute</summary>
 	public int Version { get; private set; }
+
+	/// <summary>Goes up each time the world is regenerated. Unlike Version it never goes back, so a reset can't look like "nothing changed"</summary>
+	public int Generation { get; private set; }
 
 	private TileData GetBaseData(Vector2I cell)
 	{
