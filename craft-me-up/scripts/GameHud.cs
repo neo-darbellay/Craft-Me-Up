@@ -12,6 +12,7 @@ public partial class GameHud : CanvasLayer
 	private HBoxContainer _healthRow;
 	private Label _waveLabel;
 	private Label _scoreLabel;
+	private Label _enemiesLabel;
 	private PlayerCharacter _player;
 	private Texture2D _fullHeart;
 	private Texture2D _emptyHeart;
@@ -83,10 +84,10 @@ public partial class GameHud : CanvasLayer
 		statusPanel.AnchorRight = 1f;
 		statusPanel.AnchorTop = 0f;
 		statusPanel.AnchorBottom = 0f;
-		statusPanel.OffsetLeft = -200f;
+		statusPanel.OffsetLeft = -280f;
 		statusPanel.OffsetTop = 20f;
 		statusPanel.OffsetRight = -20f;
-		statusPanel.OffsetBottom = 92f;
+		statusPanel.OffsetBottom = 120f;
 		root.AddChild(statusPanel);
 
 		VBoxContainer status = new()
@@ -100,6 +101,8 @@ public partial class GameHud : CanvasLayer
 		status.AddChild(_waveLabel);
 		_scoreLabel = CreateLabel("SCORE 0");
 		status.AddChild(_scoreLabel);
+		_enemiesLabel = CreateLabel("ENEMIES REMAINING 0");
+		status.AddChild(_enemiesLabel);
 	}
 
 
@@ -112,6 +115,12 @@ public partial class GameHud : CanvasLayer
 	public void SetScore(int score)
 	{
 		_scoreLabel.Text = $"SCORE {score}";
+	}
+
+
+	public void SetEnemiesRemaining(int count)
+	{
+		_enemiesLabel.Text = $"ENEMIES REMAINING {count}";
 	}
 
 

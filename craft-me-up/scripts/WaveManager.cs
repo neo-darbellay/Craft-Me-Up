@@ -101,6 +101,7 @@ public partial class WaveManager : Node
 		_random.Randomize();
 		_hud.SetWaveNumber(CurrentWave);
 		_hud.SetScore(Score);
+		UpdateEnemiesRemaining();
 
 		if (_player.Lives <= 0)
 		{
@@ -144,8 +145,6 @@ public partial class WaveManager : Node
 					return;
 
 				CurrentWave++;
-
-				_player.Heal(1);
 				_hud.SetWaveNumber(CurrentWave);
 				_state = WaveState.WaitingToStart;
 				_timer = BetweenWaveGracePeriodSeconds;
@@ -169,9 +168,18 @@ public partial class WaveManager : Node
 		Score = 0;
 		_hud.SetWaveNumber(CurrentWave);
 		_hud.SetScore(Score);
+		UpdateEnemiesRemaining();
 
 		_state = WaveState.WaitingToStart;
 		_timer = InitialGracePeriodSeconds;
+	}
+
+
+	/// <summary>Enemies still to kill this wave: the ones alive plus the ones not spawned yet</summary>
+	private void UpdateEnemiesRemaining()
+	{
+		int notSpawnedYet = Mathf.Max(0, _pendingEnemies.Count - _nextEnemyIndex);
+		_hud.SetEnemiesRemaining(_activeEnemies.Count + notSpawnedYet);
 	}
 
 
@@ -192,6 +200,7 @@ public partial class WaveManager : Node
 		}
 
 		AddBossesForWave(CurrentWave);
+		UpdateEnemiesRemaining();
 	}
 
 
@@ -283,6 +292,8 @@ public partial class WaveManager : Node
 		{
 			GD.PushWarning($"Wave {CurrentWave}: no clear spawn tile was found for {enemyType}; skipping it.");
 		}
+
+		UpdateEnemiesRemaining();
 
 		if (_nextEnemyIndex >= _pendingEnemies.Count)
 		{
@@ -393,5 +404,6 @@ public partial class WaveManager : Node
 
 		Score += score;
 		_hud.SetScore(Score);
+		UpdateEnemiesRemaining();
 	}
 }
