@@ -122,7 +122,7 @@ public partial class Enemy : CharacterBody2D
 				Setup(lives: 5, speed: 0.5f, score: 3, cooldown: 1.4f, projectile: Projectile.Type.Arrow_Small, maxDistanceInTiles: 6);
 				break;
 			case PlayerCharacter.Type.Baby_Zombie:
-				Setup(lives: 3, speed: 1.5f, score: 4, cooldown: 0.6f);
+				Setup(lives: 2, speed: 1f, score: 4, cooldown: 0.6f);
 				break;
 			case PlayerCharacter.Type.Blaze:
 				Setup(lives: 10, speed: 0.25f, score: 6, cooldown: 2.8f, projectile: Projectile.Type.Fireball_Small, maxDistanceInTiles: 9);
