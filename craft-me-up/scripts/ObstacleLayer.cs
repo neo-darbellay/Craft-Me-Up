@@ -11,7 +11,14 @@ public partial class ObstacleLayer : TileMapLayer
 	private readonly Dictionary<Vector2I, int> _health = new();
 
 	/// <summary>Forgets the damage of every obstacle (after the world is regenerated)</summary>
-	public void ResetHealth() => _health.Clear();
+	public void ResetHealth()
+	{
+		_health.Clear();
+		Version++;
+	}
+
+	/// <summary>Goes up each time an obstacle is destroyed, so the PathField knows to recompute</summary>
+	public int Version { get; private set; }
 
 	private TileData GetBaseData(Vector2I cell)
 	{
@@ -52,6 +59,7 @@ public partial class ObstacleLayer : TileMapLayer
 		{
 			_health.Remove(cell);
 			EraseCell(cell);
+			Version++;
 			return true;
 		}
 

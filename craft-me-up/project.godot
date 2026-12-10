@@ -14,7 +14,6 @@ config/name="Craft Me Up"
 run/main_scene="res://main_menu.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
-config/macos_native_icon="res://icon.icns"
 config/windows_native_icon="res://icon.ico"
 
 [display]

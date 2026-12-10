@@ -27,6 +27,14 @@ public partial class Enemy : CharacterBody2D
 	[Export]
 	public PlayerCharacter Target;
 
+	[ExportGroup("Debug")]
+	/// <summary>Draws this enemy's route to the target, and the PathField's grid (walls, breakable obstacles)</summary>
+	[Export]
+	public bool DebugPath = false;
+
+	private Vector2[] _debugRoute = System.Array.Empty<Vector2>();
+	private bool _debugDirect;
+
 	[ExportGroup("Hurt")]
 	/// <summary>How long the red flash after a hit lasts (seconds)</summary>
 	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
@@ -75,6 +83,11 @@ public partial class Enemy : CharacterBody2D
 	private Timer _invincibilityTimer;
 	private CollisionShape2D _collisionShape;
 
+	// Ground enemies path around obstacles through the shared PathField
+	private PathField _pathField;
+	private bool _usesPathfinding;
+	private float _breakTimer;
+
 	// Texture name, size in tiles (1 = the player's size, whatever the texture's
 	// resolution) and tint
 	private static readonly Dictionary<PlayerCharacter.Type, (string Texture, float Size, Color Tint)> Visuals = new()
@@ -112,6 +125,9 @@ public partial class Enemy : CharacterBody2D
 
 		ApplyType();
 		_baseTint = _sprite.Modulate;
+
+		// Only enemies that actually collide with obstacles need to path around them
+		_usesPathfinding = (CollisionMask & 8u) != 0;
 
 		_hurtTimer = new Timer { OneShot = true };
 		_hurtTimer.Timeout += () => _sprite.Modulate = _baseTint;
@@ -247,8 +263,14 @@ public partial class Enemy : CharacterBody2D
 		if (MaxDistance.HasValue)
 			direction = Mathf.Clamp((distance - MaxDistance.Value) / MaxDistance.Value, -1f, 1f);
 
+		// Backing off goes straight away from the target; approaching follows the path
+		Vector2 heading = toTarget / Mathf.Max(distance, 0.001f);
+
+		if (direction > 0f)
+			heading = GetApproachDirection(heading);
+
 		Velocity = distance > 0f
-			? toTarget / distance * Target.BaseSpeed * _speedMultiplier * direction
+			? heading * Target.BaseSpeed * _speedMultiplier * direction
 			: Vector2.Zero;
 
 		ConstrainVelocity();
@@ -256,9 +278,91 @@ public partial class Enemy : CharacterBody2D
 		MoveAndSlide();
 
 		if (_shoots)
+		{
 			TryShoot();
+			TryBreakObstacle((float)delta);
+		}
 		else
 			TryMeleeAttack();
+	}
+
+
+	/// <summary>
+	/// The way to walk towards the target: around obstacles when the path says so,
+	/// straight at it otherwise (clear line, no PathField, or too far from the target).
+	/// </summary>
+	private Vector2 GetApproachDirection(Vector2 straight)
+	{
+		if (!_usesPathfinding || ForbiddenArea.HasValue)
+			return straight;
+
+		if (!IsInstanceValid(_pathField))
+			_pathField = PathField.For(Target);
+
+		if (_pathField != null && DebugPath)
+			_pathField.ShowField = true;
+
+		if (_pathField != null && _pathField.TryGetDirection(GlobalPosition, out Vector2 pathDirection))
+		{
+			UpdateDebugRoute();
+			return pathDirection;
+		}
+
+		UpdateDebugRoute(direct: true);
+		return straight;
+	}
+
+
+	/// <summary>Stores the route to draw: the cell path, or a straight line when pathfinding isn't used</summary>
+	private void UpdateDebugRoute(bool direct = false)
+	{
+		if (!DebugPath)
+			return;
+
+		_debugDirect = direct;
+		_debugRoute = direct || _pathField == null
+			? new[] { GlobalPosition, Target.GlobalPosition }
+			: _pathField.GetRoute(GlobalPosition).ToArray();
+
+		QueueRedraw();
+	}
+
+
+	public override void _Draw()
+	{
+		if (!DebugPath || _debugRoute.Length < 2)
+			return;
+
+		// Cyan: following the path. Yellow: straight at the target (clear line, or no path)
+		Color color = _debugDirect ? new Color(1f, 1f, 0f) : new Color(0f, 1f, 1f);
+
+		for (int i = 0; i < _debugRoute.Length - 1; i++)
+			DrawLine(ToLocal(_debugRoute[i]), ToLocal(_debugRoute[i + 1]), color, 1f);
+	}
+
+
+	/// <summary>
+	/// Shooters don't touch things, so one the path leads through (or that boxes them in)
+	/// would block them forever: hit it on their attack cooldown.
+	/// </summary>
+	private void TryBreakObstacle(float delta)
+	{
+		_breakTimer += delta;
+
+		if (_breakTimer < _attackCooldown)
+			return;
+
+		for (int i = 0; i < GetSlideCollisionCount(); i++)
+		{
+			KinematicCollision2D collision = GetSlideCollision(i);
+
+			if (collision.GetCollider() is ObstacleLayer layer)
+			{
+				layer.DamageAtWorld(collision.GetPosition() - collision.GetNormal(), _damage);
+				_breakTimer = 0f;
+				return;
+			}
+		}
 	}
 
 
