@@ -144,6 +144,8 @@ public partial class WaveManager : Node
 					return;
 
 				CurrentWave++;
+
+				_player.Heal(1);
 				_hud.SetWaveNumber(CurrentWave);
 				_state = WaveState.WaitingToStart;
 				_timer = BetweenWaveGracePeriodSeconds;
