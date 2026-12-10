@@ -17,7 +17,7 @@
 
 [node name="WorldGenerator" type="Node" parent="." unique_id=156015611]
 script = ExtResource("11_generator")
-MapSizeInTiles = 96
+MapSizeInTiles = 128
 
 [node name="BossBarManager" type="CanvasLayer" parent="." unique_id=359620232]
 script = ExtResource("1_3oufs")
