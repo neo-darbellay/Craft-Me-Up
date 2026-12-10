@@ -63,7 +63,7 @@ public partial class WaveManager : Node
 	// The current wave has bosses: the world is rebuilt once the wave is cleared
 	private bool _waveHasBoss;
 
-	public int CurrentWave { get; private set; } = 10;
+	public int CurrentWave { get; private set; } = 1;
 	public int Score { get; private set; }
 
 	private enum WaveState
