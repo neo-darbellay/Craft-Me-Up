@@ -11,55 +11,18 @@
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nsxwj"]
 resource_name = "Bedrock"
 texture = ExtResource("1_nsxwj")
-0:0/next_alternative_id = 5
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-0:0/1 = 1
-0:0/1/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-0:0/2 = 2
-0:0/2/flip_h = true
-0:0/2/transpose = true
-0:0/2/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-0:0/3 = 3
-0:0/3/flip_h = true
-0:0/3/flip_v = true
-0:0/3/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
-0:0/4 = 4
-0:0/4/flip_v = true
-0:0/4/transpose = true
-0:0/4/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dcqne"]
 resource_name = "Sand"
 texture = ExtResource("2_dcqne")
-0:0/next_alternative_id = 5
 0:0/0 = 0
-0:0/1 = 1
-0:0/2 = 2
-0:0/2/flip_h = true
-0:0/2/transpose = true
-0:0/3 = 3
-0:0/3/flip_h = true
-0:0/3/flip_v = true
-0:0/4 = 4
-0:0/4/flip_v = true
-0:0/4/transpose = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_arbdr"]
 resource_name = "Stone"
 texture = ExtResource("3_arbdr")
-0:0/next_alternative_id = 5
 0:0/0 = 0
-0:0/1 = 1
-0:0/2 = 2
-0:0/2/flip_h = true
-0:0/2/transpose = true
-0:0/3 = 3
-0:0/3/flip_h = true
-0:0/3/flip_v = true
-0:0/4 = 4
-0:0/4/flip_v = true
-0:0/4/transpose = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5o70c"]
 resource_name = "Jungle_Grass"

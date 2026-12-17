@@ -89,7 +89,7 @@ public partial class WorldGenerator : Node
 					new Vector2I(x, y),
 					biome.GroundSource,
 					Vector2I.Zero,
-					_random.RandiRange(0, 4));
+					TileAlternatives.Random(ground, biome.GroundSource, _random));
 			}
 		}
 	}
@@ -170,7 +170,7 @@ public partial class WorldGenerator : Node
 						cell,
 						obstacle.Source,
 						Vector2I.Zero,
-						_random.RandiRange(0, 4));
+						TileAlternatives.Random(obstacles, obstacle.Source, _random));
 
 					remainingHealth -= obstacle.Health;
 				}
@@ -204,7 +204,7 @@ public partial class WorldGenerator : Node
 					cell,
 					biome.LeavesSource,
 					Vector2I.Zero,
-					_random.RandiRange(0, 4));
+					TileAlternatives.Random(foliage, biome.LeavesSource, _random));
 			}
 		}
 	}

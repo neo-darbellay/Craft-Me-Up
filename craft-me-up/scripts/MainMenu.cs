@@ -137,10 +137,10 @@ public partial class MainMenu : Control
 					continue;
 
 				Vector2I cell = new(x, y);
-				_ground.SetCell(cell, JungleGrassSource, Vector2I.Zero, _random.RandiRange(0, 4));
+				_ground.SetCell(cell, JungleGrassSource, Vector2I.Zero, TileAlternatives.Random(_ground, JungleGrassSource, _random));
 
 				if (_random.RandiRange(1, 100) <= BushChancePercent)
-					_foliage.SetCell(cell, JungleLeavesSource, Vector2I.Zero, _random.RandiRange(0, 4));
+					_foliage.SetCell(cell, JungleLeavesSource, Vector2I.Zero, TileAlternatives.Random(_foliage, JungleLeavesSource, _random));
 			}
 		}
 

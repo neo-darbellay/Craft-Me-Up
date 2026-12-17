@@ -8,15 +8,23 @@ const TILESET_NAME = "res://assets/tilesets/%s_Tileset.tres"
 # Obstacles
 const OBSTACLE_TEXTURE = "res://sprites/Obstacle_%s.png"
 
+# Rotation, like in Minecraft: only some blocks have a texture that is randomly turned in the
+# world (bedrock, dirt, grass, sand, stone, ...). Cobblestone, planks, leaves, spawners and
+# water always look the same. "rotates": true gives the tile its 4 rotation alternatives
+# (ids 1 to 4, the generators pick one at random), false gives it only alternative 0.
+# The C# side asks the TileSet which alternatives exist (see TileAlternatives.cs), so
+# flipping one of these flags is all it takes: no code to change.
+
 # Obstacles and their default health (the order = the TileSet source IDs)
 # "health": the obstacle's max HP
 # "invincible": true if it can't be damaged (its health is then ignored)
 # "collisions": true if it blocks movement (gets a full-tile collision shape)
+# "rotates": true if its texture is randomly rotated (see above)
 const OBSTACLES = {
-	"Cobblestone": { "health": 25, "invincible": false, "collisions": true },
-	"Dirt": { "health": 5, "invincible": false, "collisions": true },
-	"Spawner": { "health": 0, "invincible": true, "collisions": true },
-	"WoodPlanks": { "health": 10, "invincible": false, "collisions": true },
+	"Cobblestone": { "health": 25, "invincible": false, "collisions": true, "rotates": false },
+	"Dirt": { "health": 5, "invincible": false, "collisions": true, "rotates": false },
+	"Spawner": { "health": 0, "invincible": true, "collisions": true, "rotates": false },
+	"WoodPlanks": { "health": 10, "invincible": false, "collisions": true, "rotates": false },
 }
 
 # Layer 4 = obstacles, separate from world/player
@@ -30,10 +38,11 @@ const CUSTOM_DATA_INVINCIBLE = "invincible"
 const GROUND_TEXTURE = "res://sprites/Ground_%s.png"
 
 # "collisions": true if it blocks movement (gets a full-tile collision shape)
+# "rotates": true if its texture is randomly rotated (see above)
 const GROUND_TEXTURES = {
-	"Bedrock": { "collisions": true },
-	"Sand": { "collisions": false },
-	"Stone": { "collisions": false },
+	"Bedrock": { "collisions": true, "rotates": false },
+	"Sand": { "collisions": false, "rotates": false },
+	"Stone": { "collisions": false, "rotates": false },
 }
 
 # Physics layer 0 of the ground TileSet (layer 1 = world/player, see Enemy.cs)
@@ -48,8 +57,14 @@ const BIOMES = [
 const GRASS_TEXTURE = "res://sprites/Ground_%s_Grass.png"
 const WATER_TEXTURE = "res://sprites/Ground_%s_Water.png"
 
+# Grass rotates in Minecraft, water is animated and never does
+const GRASS_ROTATES = true
+
 # Above Ground
 const LEAVES_TEXTURE = "res://sprites/AboveGround_%s_Leaves.png"
+
+# Leaves don't rotate in Minecraft
+const LEAVES_ROTATE = false
 
 
 func _run() -> void:
@@ -82,7 +97,7 @@ func _create_obstacles_tileset() -> void:
 
 	for texture_name in OBSTACLES:
 		var path = OBSTACLE_TEXTURE % texture_name
-		var atlas = _add_static_texture(tileset, path, texture_name)
+		var atlas = _add_static_texture(tileset, path, texture_name, OBSTACLES[texture_name].get("rotates", false))
 
 		if atlas != null:
 			_set_obstacle_data(atlas, OBSTACLES[texture_name])
@@ -90,10 +105,19 @@ func _create_obstacles_tileset() -> void:
 	_save_tileset(tileset, "Obstacles")
 
 
+# The ids of the base tile (0) and of its rotation alternatives, if it has any
+func _alternative_ids(atlas: TileSetAtlasSource) -> Array[int]:
+	var ids: Array[int] = []
+
+	for index in range(atlas.get_alternative_tiles_count(Vector2i.ZERO)):
+		ids.append(atlas.get_alternative_tile_id(Vector2i.ZERO, index))
+
+	return ids
+
+
 # Sets the health and collision data on the base tile and all its rotation alternatives
 func _set_obstacle_data(atlas: TileSetAtlasSource, properties: Dictionary) -> void:
-	# Alternative 0 is the base tile, 1 to 4 are the rotations
-	for alternative in range(5):
+	for alternative in _alternative_ids(atlas):
 		var data = atlas.get_tile_data(Vector2i.ZERO, alternative)
 		data.set_custom_data(CUSTOM_DATA_HEALTH, properties["health"])
 		data.set_custom_data(CUSTOM_DATA_INVINCIBLE, properties["invincible"])
@@ -116,8 +140,7 @@ func _set_collisions(atlas: TileSetAtlasSource, enabled: bool) -> void:
 		Vector2(-half.x, half.y),
 	])
 
-	# Alternative 0 is the base tile, 1 to 4 are the rotations
-	for alternative in range(5):
+	for alternative in _alternative_ids(atlas):
 		var data = atlas.get_tile_data(Vector2i.ZERO, alternative)
 		data.add_collision_polygon(0)
 		data.set_collision_polygon_points(0, 0, square)
@@ -136,7 +159,7 @@ func _create_ground_tileset() -> void:
 	# Static ground textures
 	for texture_name in GROUND_TEXTURES:
 		var path = GROUND_TEXTURE % texture_name
-		var atlas = _add_static_texture(tileset, path, texture_name)
+		var atlas = _add_static_texture(tileset, path, texture_name, GROUND_TEXTURES[texture_name].get("rotates", false))
 
 		if atlas != null:
 			_set_collisions(atlas, GROUND_TEXTURES[texture_name].get("collisions", false))
@@ -144,7 +167,7 @@ func _create_ground_tileset() -> void:
 	# Biome-specific grass
 	for biome in BIOMES:
 		var path = GRASS_TEXTURE % biome
-		_add_static_texture(tileset, path, biome + "_Grass")
+		_add_static_texture(tileset, path, biome + "_Grass", GRASS_ROTATES)
 
 	# Biome-specific animated water
 	for biome in BIOMES:
@@ -161,15 +184,15 @@ func _create_above_ground_tileset() -> void:
 
 	for biome in BIOMES:
 		var path = LEAVES_TEXTURE % biome
-		_add_static_texture(tileset, path, biome + "_Leaves")
+		_add_static_texture(tileset, path, biome + "_Leaves", LEAVES_ROTATE)
 
 	_save_tileset(tileset, "AboveGround")
 
 
-# Adds a normal 16x16 texture with rotation alternatives
+# Adds a normal 16x16 texture, with rotation alternatives if rotates is true
 # entry_name is the name shown in the TileSet editor (without the category prefix)
 # Returns the created atlas source, or null if it failed
-func _add_static_texture(tileset: TileSet, path: String, entry_name: String) -> TileSetAtlasSource:
+func _add_static_texture(tileset: TileSet, path: String, entry_name: String, rotates: bool) -> TileSetAtlasSource:
 	var texture = load(path) as Texture2D
 
 	if texture == null:
@@ -185,10 +208,10 @@ func _add_static_texture(tileset: TileSet, path: String, entry_name: String) -> 
 	atlas.texture_region_size = TILE_SIZE
 	atlas.resource_name = entry_name
 
-	_create_tile_with_rotations(atlas)
+	_create_tile(atlas, rotates)
 
 	tileset.add_source(atlas)
-	print("Added texture: ", path)
+	print("Added texture: ", path, " (rotates)" if rotates else " (fixed)")
 
 	return atlas
 
@@ -242,9 +265,12 @@ func _add_water_texture(tileset: TileSet, path: String, entry_name: String) -> v
 
 
 
-# Creates four rotational alternatives
-func _create_tile_with_rotations(atlas: TileSetAtlasSource) -> void:
+# Creates the tile, and four rotational alternatives if it rotates
+func _create_tile(atlas: TileSetAtlasSource, rotates: bool) -> void:
 	atlas.create_tile(Vector2i.ZERO)
+
+	if not rotates:
+		return
 
 	for i in range(4):
 		var id = i + 1
