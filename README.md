@@ -16,6 +16,7 @@
     - [Menus, HUD, and settings](#menus-hud-and-settings)
     - [Project structure](#project-structure)
     - [Implementation notes](#implementation-notes)
+    - [Asset ownership notice](#asset-ownership-notice)
   - [Français](#français)
     - [Présentation](#présentation)
     - [Configuration requise](#configuration-requise)
@@ -27,6 +28,7 @@
     - [Paramètres](#paramètres)
     - [Respawn](#respawn)
     - [Architecture](#architecture)
+    - [Avis sur la propriété des ressources](#avis-sur-la-propriété-des-ressources)
 
 ## English
 
@@ -294,6 +296,10 @@ Important scene relationships:
 - Respawn creates a new world and resets run progress; it does not preserve the old map, wave, score, or coins.
 - No shop, upgrade, campaign, save-slot, or multiplayer system is currently implemented.
 
+### Asset ownership notice
+
+This is an unofficial, non-commercial fan project and is not affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft. Minecraft and its related names, characters, designs, and assets belong to Mojang Studios, Microsoft, and/or their respective rights holders. I do not claim ownership of any Minecraft assets or Minecraft-derived content used in this project; all such rights remain with their respective owners.
+
 ## Français
 
 ### Présentation
@@ -374,3 +380,7 @@ Après la mort, **Respawn** supprime les acteurs, génère une nouvelle carte, r
 ### Architecture
 
 Les principaux scripts se trouvent dans `craft-me-up/scripts/` : génération du monde, biomes, vagues, ennemis, joueur, projectiles, obstacles, champ de déplacement, caméras, interface, menus, paramètres et barre de boss. Les scènes principales sont `main_menu.tscn` et `maps/main.tscn`; les scènes d'unités sont dans `craft-me-up/assets/`.
+
+### Avis sur la propriété des ressources
+
+Ce projet de fans non officiel et non commercial n'est ni affilié à Mojang Studios ou Microsoft, ni approuvé ou commandité par ces sociétés. Minecraft, ses noms, personnages, designs et ressources associés appartiennent à Mojang Studios, Microsoft et/ou à leurs ayants droit respectifs. Je ne revendique aucun droit de propriété sur les ressources Minecraft ni sur le contenu dérivé de Minecraft utilisé dans ce projet; ces droits restent ceux de leurs propriétaires respectifs.
