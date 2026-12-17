@@ -45,7 +45,7 @@ public partial class WorldGenerator : Node
 
 		_random.Randomize();
 
-		Biome biome = _nextBiome ?? Biomes.PickRandom(_random);
+		Biome biome = _nextBiome ?? Biomes.PickRandom(_random, Mathf.Max(1, RunState.Wave));
 		_nextBiome = null;
 
 		if (biome == null)
@@ -145,7 +145,7 @@ public partial class WorldGenerator : Node
 						continue;
 
 					ground.SetCell(cell, biome.LiquidSource, Vector2I.Zero);
-					belowGround.SetCell(cell, Biomes.Ground.Sand, Vector2I.Zero);
+					belowGround.SetCell(cell, biome.LiquidBedSource, Vector2I.Zero);
 					occupied.Add(cell);
 					remaining--;
 				}

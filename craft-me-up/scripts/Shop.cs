@@ -55,7 +55,7 @@ public partial class Shop : Node
         _leaving = true;
 
         // Picked now so the loading screen can show it, built by the WorldGenerator of the next map
-        Biome biome = Biomes.PickRandom(_random);
+        Biome biome = Biomes.PickRandom(_random, RunState.Wave);
         RunState.NextBiome = biome;
         _player.SaveForNextScene();
 
