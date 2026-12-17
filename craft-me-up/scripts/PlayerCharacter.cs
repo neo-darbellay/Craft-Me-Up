@@ -22,6 +22,16 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Export]
 	public int Lives = 10;
 
+	[Export]
+	public Type CharType = Type.Player;
+
+	/// <summary>
+	/// Replaces the player's texture (leave empty for the default one). Any size works: it is
+	/// scaled so its longest side is one tile (16 px), like the enemies' textures.
+	/// </summary>
+	[Export]
+	public Texture2D CustomTexture;
+
 	public int MaxLives { get; private set; }
 
 	/// <summary>The coins collected during this run (back to 0 on respawn)</summary>
@@ -73,18 +83,36 @@ public partial class PlayerCharacter : CharacterBody2D
 		return true;
 	}
 
+	[ExportGroup("Bot")]
 	/// <summary>
 	/// True for a character driven by code (the menu's demo bot): it ignores the keyboard and
-	/// the mouse, moves with BotMove, shoots with BotShootArrow / BotShootFireball and always
-	/// aims at the closest enemy (aim assist), whatever the game settings say.
+	/// the mouse, uses the bot inputs and always aims at the closest enemy.
 	/// </summary>
+	[Export]
 	public bool IsBot;
+
+	/// <summary>Whether this bot is allowed to move using BotMove.</summary>
+	[Export]
+	public bool BotCanMove = true;
+
 	public Vector2 BotMove;
 	public bool BotShootArrow;
 	public bool BotShootFireball;
 
+	[ExportGroup("Projectiles")]
+	/// <summary>Minimum time between arrow shots, in seconds.</summary>
+	[Export(PropertyHint.Range, "0,30,0.05,suffix:s")]
+	public float ArrowCooldown = 1.5f / 256f * 60f;
+	/// <summary>Whether this character can shoot arrows.</summary>
 	[Export]
-	public Type CharType = Type.Player;
+	public bool ArrowEnabled = true;
+
+	/// <summary>Minimum time between fireball shots, in seconds.</summary>
+	[Export(PropertyHint.Range, "0,30,0.05,suffix:s")]
+	public float FireballCooldown = 4.5f / 256f * 60f;
+	/// <summary>Whether this character can shoot fireballs.</summary>
+	[Export]
+	public bool FireballEnabled = true;
 
 	[ExportGroup("Hurt")]
 	/// <summary>How long the red flash after a hit lasts (seconds)</summary>
@@ -168,12 +196,6 @@ public partial class PlayerCharacter : CharacterBody2D
 	private float _arrowCooldownTimer = 0.0f;
 	private float _fireballCooldownTimer = 0.0f;
 
-	// Same cooldowns (in seconds) as the C# version: 1.5 and 4.5 divided by the
-	// normal game speed (256), times 60
-	private float _arrowCooldown = 1.5f / 256f * 60f;
-	private float _fireballCooldown = 4.5f / 256f * 60f;
-
-
 	public enum ProjectileKind
 	{
 		Arrow,
@@ -219,7 +241,15 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
 		if (_sprite != null)
+		{
+			if (CustomTexture != null)
+			{
+				_sprite.Texture = CustomTexture;
+				_sprite.Scale = Vector2.One * 16f / Mathf.Max(CustomTexture.GetWidth(), CustomTexture.GetHeight());
+			}
+
 			_baseModulate = _sprite.Modulate;
+		}
 
 		_hurtTimer = CreateTimer(ClearHurt);
 		_invincibilityTimer = CreateTimer(null);
@@ -517,7 +547,7 @@ public partial class PlayerCharacter : CharacterBody2D
 	private void GetPlayerInput()
 	{
 		Vector2 input = IsBot
-			? BotMove.LimitLength(1f)
+			? (BotCanMove ? BotMove.LimitLength(1f) : Vector2.Zero)
 			: Input.GetVector(
 				"ui_left",
 				"ui_right",
@@ -601,9 +631,11 @@ public partial class PlayerCharacter : CharacterBody2D
 	public bool TryShoot(ProjectileKind projectile)
 	{
 		bool isArrow = projectile == ProjectileKind.Arrow;
+		if (isArrow ? !ArrowEnabled : !FireballEnabled)
+			return false;
 
 		float timer = isArrow ? _arrowCooldownTimer : _fireballCooldownTimer;
-		float cooldown = isArrow ? _arrowCooldown : _fireballCooldown;
+		float cooldown = isArrow ? ArrowCooldown : FireballCooldown;
 
 		if (timer < cooldown)
 			return false;

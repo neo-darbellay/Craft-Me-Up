@@ -19,8 +19,10 @@ public partial class Projectile : CharacterBody2D
 
 	private const string ScenePath = "res://assets/Projectile.tscn";
 
-	// Same reference as the player's BaseSpeed: a speed of 1 = as fast as the player
-	private const float ReferenceSpeed = 200f;
+	// Per-type speeds in Stats are multipliers of this base speed.
+	[ExportGroup("Movement")]
+	[Export(PropertyHint.Range, "0,2000,1,suffix:px/s")]
+	public float ReferenceSpeed = 200f;
 
 	// Enemy projectiles are slowed down by half (like in the C# version)
 	private const float EnemySpeedFactor = 0.5f;
