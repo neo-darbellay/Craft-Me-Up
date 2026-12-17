@@ -34,9 +34,9 @@ public partial class PauseMenu : CanvasLayer
 		_player = GetNodeOrNull<PlayerCharacter>("../Player");
 		_waveManager = GetNodeOrNull<WaveManager>("../WaveManager");
 		_worldGenerator = GetNodeOrNull<WorldGenerator>("../WorldGenerator");
-		if (_player == null || _waveManager == null)
+		if (_player == null)
 		{
-			GD.PushError("PauseMenu requires Player and WaveManager nodes.");
+			GD.PushError("PauseMenu requires a Player node.");
 			return;
 		}
 
@@ -105,7 +105,7 @@ public partial class PauseMenu : CanvasLayer
 
 	private void ShowDeathScreen()
 	{
-		_deathScoreLabel.Text = $"Score: {_waveManager.Score}";
+		_deathScoreLabel.Text = $"Score: {_player.Score}";
 		_root.Visible = false;
 		_deathRoot.Visible = true;
 		_deathScreenVisible = true;
@@ -121,7 +121,7 @@ public partial class PauseMenu : CanvasLayer
 		// A brand new map (this also puts the player back in the middle of it), then wave 1 again
 		_worldGenerator?.Generate();
 		_player.RespawnAt(_worldGenerator != null ? _player.GlobalPosition : _spawnPosition);
-		_waveManager.Reset();
+		_waveManager?.Reset();
 
 		_deathRoot.Visible = false;
 		_deathScreenVisible = false;

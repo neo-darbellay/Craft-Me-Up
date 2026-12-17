@@ -65,7 +65,6 @@ public partial class WaveManager : Node
 	private bool _waveHasBoss;
 
 	public int CurrentWave { get; private set; } = 1;
-	public int Score { get; private set; }
 
 	private enum WaveState
 	{
@@ -116,7 +115,6 @@ public partial class WaveManager : Node
 
 		_random.Randomize();
 		_hud.SetWaveNumber(CurrentWave);
-		_hud.SetScore(Score);
 		UpdateEnemiesRemaining();
 
 		if (_player.Lives <= 0)
@@ -211,9 +209,7 @@ public partial class WaveManager : Node
 
 		_waveHasBoss = false;
 		CurrentWave = 1;
-		Score = 0;
 		_hud.SetWaveNumber(CurrentWave);
-		_hud.SetScore(Score);
 		UpdateEnemiesRemaining();
 
 		_state = WaveState.WaitingToStart;
@@ -489,8 +485,7 @@ public partial class WaveManager : Node
 		if (enemy.IsBoss)
 			_player.Heal(1);
 
-		Score += score;
-		_hud.SetScore(Score);
+		_player.AddScore(score);
 		_player.AddCoins(coins);
 		UpdateEnemiesRemaining();
 	}

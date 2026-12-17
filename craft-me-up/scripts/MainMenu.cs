@@ -163,6 +163,8 @@ public partial class MainMenu : Control
 
 	private void OnPlayPressed()
 	{
+		// A new run starts with no score
+		PlayerCharacter.ResetRun();
 		GetTree().ChangeSceneToFile(GameScenePath);
 	}
 

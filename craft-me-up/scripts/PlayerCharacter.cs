@@ -11,6 +11,9 @@ public partial class PlayerCharacter : CharacterBody2D
 	[Signal]
 	public delegate void CoinsChangedEventHandler(int coins);
 
+	[Signal]
+	public delegate void ScoreChangedEventHandler(int score);
+
 	[ExportGroup("Movement")]
 	[Export(PropertyHint.Range, "0,1000")]
 	public float BaseSpeed = 200f;
@@ -23,6 +26,31 @@ public partial class PlayerCharacter : CharacterBody2D
 
 	/// <summary>The coins collected during this run (back to 0 on respawn)</summary>
 	public int Coins { get; private set; }
+
+	/// <summary>
+	/// The score of the current run. It is kept between scenes (map, shop, next map) and goes
+	/// back to 0 on respawn or when a new run starts (see ResetRun).
+	/// </summary>
+	public int Score { get; private set; }
+
+	// What the player's score was when the last scene closed (the bot never uses it)
+	private static int _carriedScore;
+
+	/// <summary>Forgets the carried score, call it when a brand new run starts</summary>
+	public static void ResetRun() => _carriedScore = 0;
+
+	public void AddScore(int amount)
+	{
+		if (amount <= 0)
+			return;
+
+		Score += amount;
+
+		if (!IsBot)
+			_carriedScore = Score;
+
+		EmitSignal(SignalName.ScoreChanged, Score);
+	}
 
 	public void AddCoins(int amount)
 	{
@@ -184,6 +212,10 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		// Lets enemies find their target
 		AddToGroup("player");
+
+		// Coming from another scene: the score follows the player
+		if (!IsBot)
+			Score = _carriedScore;
 
 		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
 		if (_sprite != null)
@@ -443,6 +475,11 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		Coins = 0;
 		EmitSignal(SignalName.CoinsChanged, Coins);
+
+		Score = 0;
+		if (!IsBot)
+			_carriedScore = 0;
+		EmitSignal(SignalName.ScoreChanged, Score);
 	}
 
 
