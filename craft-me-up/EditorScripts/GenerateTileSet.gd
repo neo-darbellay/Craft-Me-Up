@@ -25,6 +25,14 @@ const OBSTACLES = {
 	"Dirt": { "health": 5, "invincible": false, "collisions": true, "rotates": false },
 	"Spawner": { "health": 0, "invincible": true, "collisions": true, "rotates": false },
 	"WoodPlanks": { "health": 10, "invincible": false, "collisions": true, "rotates": false },
+	"Obsidian": { "health": 100, "invincible": false, "collisions": true, "rotates": false },
+	"Ice": { "health": 5, "invincible": false, "collisions": true, "rotates": false },
+	"Cactus": { "health": 5, "invincible": false, "collisions": true, "rotates": false },
+	"Glowstone": { "health": 5, "invincible": false, "collisions": true, "rotates": false },
+	"NetherBricks": { "health": 25, "invincible": false, "collisions": true, "rotates": false },
+	"Bookshelf": { "health": 10, "invincible": false, "collisions": true, "rotates": false },
+	"CraftingTable": { "health": 10, "invincible": false, "collisions": true, "rotates": false },
+	"HayBale": { "health": 10, "invincible": false, "collisions": true, "rotates": false },
 }
 
 # Layer 4 = obstacles, separate from world/player
@@ -45,8 +53,26 @@ const GROUND_TEXTURES = {
 	"Stone": { "collisions": false, "rotates": false },
 }
 
+# Added after the biome textures and the portal, so the existing source IDs don't move
+# (Biomes.cs, MainMenu.cs and shop.tscn use them). Add new ones at the end.
+const EXTRA_GROUND_TEXTURES = {
+	"Cushion": { "collisions": false, "rotates": false },
+	"Snow": { "collisions": false, "rotates": false },
+	"Gravel": { "collisions": false, "rotates": false },
+	"RedSand": { "collisions": false, "rotates": false },
+	"Podzol": { "collisions": false, "rotates": false },
+	"Mycelium": { "collisions": false, "rotates": false },
+	"Netherrack": { "collisions": false, "rotates": false },
+	"SoulSand": { "collisions": false, "rotates": false },
+	"DirtPath": { "collisions": false, "rotates": false },
+}
+
 # Physics layer 0 of the ground TileSet (layer 1 = world/player, see Enemy.cs)
 const GROUND_COLLISION_LAYER = 1
+
+# false: characters walk through water and lava. true: they're blocked (shots still fly over)
+const LIQUID_COLLISIONS = true
+const LIQUID_COLLISION_LAYER = 16
 
 # Biomes
 const BIOMES = [
@@ -56,6 +82,8 @@ const BIOMES = [
 
 const GRASS_TEXTURE = "res://sprites/Ground_%s_Grass.png"
 const WATER_TEXTURE = "res://sprites/Ground_%s_Water.png"
+const NETHER_PORTAL_TEXTURE = "res://sprites/Ground_NetherPortal.png"
+const LAVA_TEXTURE = "res://sprites/Ground_Lava.png"
 
 # Grass rotates in Minecraft, water is animated and never does
 const GRASS_ROTATES = true
@@ -65,6 +93,14 @@ const LEAVES_TEXTURE = "res://sprites/AboveGround_%s_Leaves.png"
 
 # Leaves don't rotate in Minecraft
 const LEAVES_ROTATE = false
+
+# Added after the biome leaves, so their source IDs don't move
+const EXTRA_ABOVE_GROUND_TEXTURES = [
+	"Cherry_Leaves",
+	"DeadBush",
+]
+
+const ABOVE_GROUND_TEXTURE = "res://sprites/AboveGround_%s.png"
 
 
 func _run() -> void:
@@ -156,13 +192,13 @@ func _create_ground_tileset() -> void:
 	tileset.set_physics_layer_collision_layer(0, GROUND_COLLISION_LAYER)
 	tileset.set_physics_layer_collision_mask(0, 0)
 
-	# Static ground textures
-	for texture_name in GROUND_TEXTURES:
-		var path = GROUND_TEXTURE % texture_name
-		var atlas = _add_static_texture(tileset, path, texture_name, GROUND_TEXTURES[texture_name].get("rotates", false))
+	# Physics layer 1: the liquids
+	tileset.add_physics_layer()
+	tileset.set_physics_layer_collision_layer(1, LIQUID_COLLISION_LAYER)
+	tileset.set_physics_layer_collision_mask(1, 0)
 
-		if atlas != null:
-			_set_collisions(atlas, GROUND_TEXTURES[texture_name].get("collisions", false))
+	# Static ground textures
+	_add_ground_textures(tileset, GROUND_TEXTURES)
 
 	# Biome-specific grass
 	for biome in BIOMES:
@@ -172,9 +208,26 @@ func _create_ground_tileset() -> void:
 	# Biome-specific animated water
 	for biome in BIOMES:
 		var path = WATER_TEXTURE % biome
-		_add_water_texture(tileset, path, biome + "_Water")
+		_add_animated_texture(tileset, path, biome + "_Water")
+
+	# Animated Nether portal
+	_add_animated_texture(tileset, NETHER_PORTAL_TEXTURE, "NetherPortal")
+
+	# Newer static textures and lava
+	_add_ground_textures(tileset, EXTRA_GROUND_TEXTURES)
+	_add_animated_texture(tileset, LAVA_TEXTURE, "Lava")
 
 	_save_tileset(tileset, "Ground")
+
+
+# Adds static ground textures, with their collisions
+func _add_ground_textures(tileset: TileSet, textures: Dictionary) -> void:
+	for texture_name in textures:
+		var path = GROUND_TEXTURE % texture_name
+		var atlas = _add_static_texture(tileset, path, texture_name, textures[texture_name].get("rotates", false))
+
+		if atlas != null:
+			_set_collisions(atlas, textures[texture_name].get("collisions", false))
 
 
 # Creates the above-ground TileSet
@@ -185,6 +238,10 @@ func _create_above_ground_tileset() -> void:
 	for biome in BIOMES:
 		var path = LEAVES_TEXTURE % biome
 		_add_static_texture(tileset, path, biome + "_Leaves", LEAVES_ROTATE)
+
+	for texture_name in EXTRA_ABOVE_GROUND_TEXTURES:
+		var path = ABOVE_GROUND_TEXTURE % texture_name
+		_add_static_texture(tileset, path, texture_name, false)
 
 	_save_tileset(tileset, "AboveGround")
 
@@ -217,13 +274,13 @@ func _add_static_texture(tileset: TileSet, path: String, entry_name: String, rot
 
 
 
-# Adds an animated vertical water spritesheet
+# Adds an animated vertical spritesheet
 # entry_name is the name shown in the TileSet editor (without the category prefix)
-func _add_water_texture(tileset: TileSet, path: String, entry_name: String) -> void:
+func _add_animated_texture(tileset: TileSet, path: String, entry_name: String, animation_speed: float = 4.0) -> void:
 	var texture = load(path) as Texture2D
 
 	if texture == null:
-		push_error("Could not load water texture: " + path)
+		push_error("Could not load animated texture: " + path)
 		return
 
 	var image = texture.get_image()
@@ -233,17 +290,17 @@ func _add_water_texture(tileset: TileSet, path: String, entry_name: String) -> v
 		return
 
 	if image.get_width() != TILE_SIZE.x:
-		push_error("Water spritesheet must be 16 pixels wide: " + path)
+		push_error("Animated spritesheet must be 16 pixels wide: " + path)
 		return
 
 	if image.get_height() % TILE_SIZE.y != 0:
-		push_error("Water spritesheet height must be a multiple of 16: " + path)
+		push_error("Animated spritesheet height must be a multiple of 16: " + path)
 		return
 
 	var frame_count = image.get_height() / TILE_SIZE.y
 
 	if frame_count < 2:
-		push_error("Water spritesheet must contain multiple frames: " + path)
+		push_error("Animated spritesheet must contain multiple frames: " + path)
 		return
 
 	var atlas = TileSetAtlasSource.new()
@@ -256,11 +313,17 @@ func _add_water_texture(tileset: TileSet, path: String, entry_name: String) -> v
 	# Configure the vertical animation
 	atlas.set_tile_animation_columns(Vector2i.ZERO, 1)
 	atlas.set_tile_animation_frames_count(Vector2i.ZERO, frame_count)
-	atlas.set_tile_animation_speed(Vector2i.ZERO, 4.0)
+	atlas.set_tile_animation_speed(Vector2i.ZERO, animation_speed)
 
 	tileset.add_source(atlas)
 
-	print("Added animated water: ", path)
+	if LIQUID_COLLISIONS and (entry_name.ends_with("_Water") or entry_name == "Lava"):
+		var data = atlas.get_tile_data(Vector2i.ZERO, 0)
+		data.add_collision_polygon(1)
+		data.set_collision_polygon_points(1, 0, PackedVector2Array([
+			Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]))
+
+	print("Added animated texture: ", path)
 	print("Animation frames: ", frame_count)
 
 

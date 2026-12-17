@@ -3,32 +3,96 @@
 [ext_resource type="Texture2D" uid="uid://byv2od5mqu3rv" path="res://sprites/Obstacle_Cobblestone.png" id="1_3fwxh"]
 [ext_resource type="Texture2D" uid="uid://b15aagqucvi7f" path="res://sprites/Obstacle_Dirt.png" id="2_f3upp"]
 [ext_resource type="Texture2D" uid="uid://dsgqcfv61cg82" path="res://sprites/Obstacle_Spawner.png" id="3_8cui5"]
+[ext_resource type="Texture2D" uid="uid://cu1sfsu4o6bg3" path="res://sprites/Obstacle_CraftingTable.png" id="3_i3251"]
+[ext_resource type="Texture2D" uid="uid://p7uomjock1s1" path="res://sprites/Obstacle_HayBale.png" id="4_g0yto"]
 [ext_resource type="Texture2D" uid="uid://bbnjakv08c6bw" path="res://sprites/Obstacle_WoodPlanks.png" id="4_iqnhx"]
+[ext_resource type="Texture2D" uid="uid://dexry5y124r3a" path="res://sprites/Obstacle_Obsidian.png" id="7_wno6w"]
+[ext_resource type="Texture2D" uid="uid://oo4pm461bav8" path="res://sprites/Obstacle_Ice.png" id="8_1q7jw"]
+[ext_resource type="Texture2D" uid="uid://f3vjojq3h61" path="res://sprites/Obstacle_Cactus.png" id="9_o32x3"]
+[ext_resource type="Texture2D" uid="uid://ctem4nucye2dx" path="res://sprites/Obstacle_Glowstone.png" id="10_1lhoy"]
+[ext_resource type="Texture2D" uid="uid://bx8allesq18lh" path="res://sprites/Obstacle_NetherBricks.png" id="11_oqcos"]
+[ext_resource type="Texture2D" uid="uid://25imjdol7et7" path="res://sprites/Obstacle_Bookshelf.png" id="12_n3dsq"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3fwxh"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_i3251"]
 resource_name = "Cobblestone"
 texture = ExtResource("1_3fwxh")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:0/0/custom_data_0 = 25
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f3upp"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g0yto"]
 resource_name = "Dirt"
 texture = ExtResource("2_f3upp")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:0/0/custom_data_0 = 5
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8cui5"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wno6w"]
+resource_name = "CraftingTable"
+texture = ExtResource("3_i3251")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 10
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1q7jw"]
+resource_name = "HayBale"
+texture = ExtResource("4_g0yto")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 10
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_o32x3"]
 resource_name = "Spawner"
 texture = ExtResource("3_8cui5")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:0/0/custom_data_1 = true
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iqnhx"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1lhoy"]
 resource_name = "WoodPlanks"
 texture = ExtResource("4_iqnhx")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 10
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oqcos"]
+resource_name = "Obsidian"
+texture = ExtResource("7_wno6w")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 100
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3dsq"]
+resource_name = "Ice"
+texture = ExtResource("8_1q7jw")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 5
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fomhd"]
+resource_name = "Cactus"
+texture = ExtResource("9_o32x3")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 5
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iw7jd"]
+resource_name = "Glowstone"
+texture = ExtResource("10_1lhoy")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 5
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c1xuj"]
+resource_name = "NetherBricks"
+texture = ExtResource("11_oqcos")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = 25
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_egvlv"]
+resource_name = "Bookshelf"
+texture = ExtResource("12_n3dsq")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:0/0/custom_data_0 = 10
@@ -40,7 +104,15 @@ custom_data_layer_0/name = "max_health"
 custom_data_layer_0/type = 2
 custom_data_layer_1/name = "invincible"
 custom_data_layer_1/type = 1
-sources/0 = SubResource("TileSetAtlasSource_3fwxh")
-sources/1 = SubResource("TileSetAtlasSource_f3upp")
-sources/2 = SubResource("TileSetAtlasSource_8cui5")
-sources/3 = SubResource("TileSetAtlasSource_iqnhx")
+sources/0 = SubResource("TileSetAtlasSource_i3251")
+sources/1 = SubResource("TileSetAtlasSource_g0yto")
+sources/2 = SubResource("TileSetAtlasSource_o32x3")
+sources/3 = SubResource("TileSetAtlasSource_1lhoy")
+sources/4 = SubResource("TileSetAtlasSource_oqcos")
+sources/5 = SubResource("TileSetAtlasSource_n3dsq")
+sources/6 = SubResource("TileSetAtlasSource_fomhd")
+sources/7 = SubResource("TileSetAtlasSource_iw7jd")
+sources/8 = SubResource("TileSetAtlasSource_c1xuj")
+sources/9 = SubResource("TileSetAtlasSource_egvlv")
+sources/10 = SubResource("TileSetAtlasSource_wno6w")
+sources/11 = SubResource("TileSetAtlasSource_1q7jw")

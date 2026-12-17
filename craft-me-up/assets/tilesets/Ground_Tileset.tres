@@ -3,28 +3,102 @@
 [ext_resource type="Texture2D" uid="uid://ikmnxa7lcsp7" path="res://sprites/Ground_Bedrock.png" id="1_nsxwj"]
 [ext_resource type="Texture2D" uid="uid://2ykppuss2jt0" path="res://sprites/Ground_Sand.png" id="2_dcqne"]
 [ext_resource type="Texture2D" uid="uid://rqf6mdg5006i" path="res://sprites/Ground_Stone.png" id="3_arbdr"]
+[ext_resource type="Texture2D" uid="uid://bx2psxpt3ctna" path="res://sprites/Ground_Gravel.png" id="3_k47vq"]
+[ext_resource type="Texture2D" uid="uid://bh3yyryn4wu84" path="res://sprites/Ground_RedSand.png" id="4_2so41"]
 [ext_resource type="Texture2D" uid="uid://yd62f72bhn10" path="res://sprites/Ground_Jungle_Grass.png" id="4_5o70c"]
+[ext_resource type="Texture2D" uid="uid://dfaeg3sj28kj" path="res://sprites/Ground_Podzol.png" id="5_bqon3"]
 [ext_resource type="Texture2D" uid="uid://b72csjhe0jacx" path="res://sprites/Ground_Plains_Grass.png" id="5_f6wm1"]
 [ext_resource type="Texture2D" uid="uid://cg8wty37jdw1c" path="res://sprites/Ground_Jungle_Water.png" id="6_avumi"]
+[ext_resource type="Texture2D" uid="uid://c52ix6kgmd2mm" path="res://sprites/Ground_Mycelium.png" id="6_hi81y"]
 [ext_resource type="Texture2D" uid="uid://bjnfq2k3vasqm" path="res://sprites/Ground_Plains_Water.png" id="7_6db45"]
+[ext_resource type="Texture2D" uid="uid://dgrupeq1wsnmk" path="res://sprites/Ground_Netherrack.png" id="7_egmp4"]
+[ext_resource type="Texture2D" uid="uid://bl4wdyck2c3vi" path="res://sprites/Ground_SoulSand.png" id="8_d3guj"]
+[ext_resource type="Texture2D" uid="uid://dq66bh4a1eusk" path="res://sprites/Ground_DirtPath.png" id="9_cqgoq"]
+[ext_resource type="Texture2D" uid="uid://cdgl6jhufmuuu" path="res://sprites/Ground_Lava.png" id="10_ttffk"]
+[ext_resource type="Texture2D" uid="uid://c7s7ilo6burnp" path="res://sprites/Ground_NetherPortal.png" id="16_k3hnt"]
+[ext_resource type="Texture2D" uid="uid://cvp7u8e1w0e7b" path="res://sprites/Ground_Cushion.png" id="17_vvh1m"]
+[ext_resource type="Texture2D" uid="uid://cd4kisllpffpn" path="res://sprites/Ground_Snow.png" id="18_id70u"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nsxwj"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k47vq"]
 resource_name = "Bedrock"
 texture = ExtResource("1_nsxwj")
 0:0/0 = 0
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dcqne"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2so41"]
 resource_name = "Sand"
 texture = ExtResource("2_dcqne")
 0:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_arbdr"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bqon3"]
+resource_name = "Gravel"
+texture = ExtResource("3_k47vq")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hi81y"]
+resource_name = "RedSand"
+texture = ExtResource("4_2so41")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_egmp4"]
+resource_name = "Podzol"
+texture = ExtResource("5_bqon3")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d3guj"]
+resource_name = "Mycelium"
+texture = ExtResource("6_hi81y")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cqgoq"]
+resource_name = "Netherrack"
+texture = ExtResource("7_egmp4")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ttffk"]
+resource_name = "SoulSand"
+texture = ExtResource("8_d3guj")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k3hnt"]
+resource_name = "DirtPath"
+texture = ExtResource("9_cqgoq")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vvh1m"]
+resource_name = "Lava"
+texture = ExtResource("10_ttffk")
+0:0/animation_columns = 1
+0:0/animation_speed = 4.0
+0:0/animation_frame_0/duration = 1.0
+0:0/animation_frame_1/duration = 1.0
+0:0/animation_frame_2/duration = 1.0
+0:0/animation_frame_3/duration = 1.0
+0:0/animation_frame_4/duration = 1.0
+0:0/animation_frame_5/duration = 1.0
+0:0/animation_frame_6/duration = 1.0
+0:0/animation_frame_7/duration = 1.0
+0:0/animation_frame_8/duration = 1.0
+0:0/animation_frame_9/duration = 1.0
+0:0/animation_frame_10/duration = 1.0
+0:0/animation_frame_11/duration = 1.0
+0:0/animation_frame_12/duration = 1.0
+0:0/animation_frame_13/duration = 1.0
+0:0/animation_frame_14/duration = 1.0
+0:0/animation_frame_15/duration = 1.0
+0:0/animation_frame_16/duration = 1.0
+0:0/animation_frame_17/duration = 1.0
+0:0/animation_frame_18/duration = 1.0
+0:0/animation_frame_19/duration = 1.0
+0:0/0 = 0
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_id70u"]
 resource_name = "Stone"
 texture = ExtResource("3_arbdr")
 0:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5o70c"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tcg87"]
 resource_name = "Jungle_Grass"
 texture = ExtResource("4_5o70c")
 0:0/next_alternative_id = 5
@@ -40,7 +114,7 @@ texture = ExtResource("4_5o70c")
 0:0/4/flip_v = true
 0:0/4/transpose = true
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f6wm1"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xw4gh"]
 resource_name = "Plains_Grass"
 texture = ExtResource("5_f6wm1")
 0:0/next_alternative_id = 5
@@ -56,7 +130,7 @@ texture = ExtResource("5_f6wm1")
 0:0/4/flip_v = true
 0:0/4/transpose = true
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_avumi"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7r2pb"]
 resource_name = "Jungle_Water"
 texture = ExtResource("6_avumi")
 0:0/animation_columns = 1
@@ -94,8 +168,9 @@ texture = ExtResource("6_avumi")
 0:0/animation_frame_30/duration = 1.0
 0:0/animation_frame_31/duration = 1.0
 0:0/0 = 0
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6db45"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7422w"]
 resource_name = "Plains_Water"
 texture = ExtResource("7_6db45")
 0:0/animation_columns = 1
@@ -133,14 +208,77 @@ texture = ExtResource("7_6db45")
 0:0/animation_frame_30/duration = 1.0
 0:0/animation_frame_31/duration = 1.0
 0:0/0 = 0
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_aglc5"]
+resource_name = "NetherPortal"
+texture = ExtResource("16_k3hnt")
+0:0/animation_columns = 1
+0:0/animation_speed = 4.0
+0:0/animation_frame_0/duration = 1.0
+0:0/animation_frame_1/duration = 1.0
+0:0/animation_frame_2/duration = 1.0
+0:0/animation_frame_3/duration = 1.0
+0:0/animation_frame_4/duration = 1.0
+0:0/animation_frame_5/duration = 1.0
+0:0/animation_frame_6/duration = 1.0
+0:0/animation_frame_7/duration = 1.0
+0:0/animation_frame_8/duration = 1.0
+0:0/animation_frame_9/duration = 1.0
+0:0/animation_frame_10/duration = 1.0
+0:0/animation_frame_11/duration = 1.0
+0:0/animation_frame_12/duration = 1.0
+0:0/animation_frame_13/duration = 1.0
+0:0/animation_frame_14/duration = 1.0
+0:0/animation_frame_15/duration = 1.0
+0:0/animation_frame_16/duration = 1.0
+0:0/animation_frame_17/duration = 1.0
+0:0/animation_frame_18/duration = 1.0
+0:0/animation_frame_19/duration = 1.0
+0:0/animation_frame_20/duration = 1.0
+0:0/animation_frame_21/duration = 1.0
+0:0/animation_frame_22/duration = 1.0
+0:0/animation_frame_23/duration = 1.0
+0:0/animation_frame_24/duration = 1.0
+0:0/animation_frame_25/duration = 1.0
+0:0/animation_frame_26/duration = 1.0
+0:0/animation_frame_27/duration = 1.0
+0:0/animation_frame_28/duration = 1.0
+0:0/animation_frame_29/duration = 1.0
+0:0/animation_frame_30/duration = 1.0
+0:0/animation_frame_31/duration = 1.0
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_naqns"]
+resource_name = "Cushion"
+texture = ExtResource("17_vvh1m")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sf7kv"]
+resource_name = "Snow"
+texture = ExtResource("18_id70u")
+0:0/0 = 0
 
 [resource]
 physics_layer_0/collision_layer = 1
 physics_layer_0/collision_mask = 0
-sources/0 = SubResource("TileSetAtlasSource_nsxwj")
-sources/1 = SubResource("TileSetAtlasSource_dcqne")
-sources/2 = SubResource("TileSetAtlasSource_arbdr")
-sources/3 = SubResource("TileSetAtlasSource_5o70c")
-sources/4 = SubResource("TileSetAtlasSource_f6wm1")
-sources/5 = SubResource("TileSetAtlasSource_avumi")
-sources/6 = SubResource("TileSetAtlasSource_6db45")
+physics_layer_1/collision_layer = 16
+physics_layer_1/collision_mask = 0
+sources/0 = SubResource("TileSetAtlasSource_k47vq")
+sources/1 = SubResource("TileSetAtlasSource_2so41")
+sources/2 = SubResource("TileSetAtlasSource_id70u")
+sources/3 = SubResource("TileSetAtlasSource_tcg87")
+sources/4 = SubResource("TileSetAtlasSource_xw4gh")
+sources/5 = SubResource("TileSetAtlasSource_7r2pb")
+sources/6 = SubResource("TileSetAtlasSource_7422w")
+sources/7 = SubResource("TileSetAtlasSource_aglc5")
+sources/8 = SubResource("TileSetAtlasSource_naqns")
+sources/9 = SubResource("TileSetAtlasSource_sf7kv")
+sources/10 = SubResource("TileSetAtlasSource_bqon3")
+sources/11 = SubResource("TileSetAtlasSource_hi81y")
+sources/12 = SubResource("TileSetAtlasSource_egmp4")
+sources/13 = SubResource("TileSetAtlasSource_d3guj")
+sources/14 = SubResource("TileSetAtlasSource_cqgoq")
+sources/15 = SubResource("TileSetAtlasSource_ttffk")
+sources/16 = SubResource("TileSetAtlasSource_k3hnt")
+sources/17 = SubResource("TileSetAtlasSource_vvh1m")
