@@ -188,6 +188,7 @@ public partial class WaveManager : Node
 
 				_state = WaveState.WaitingToStart;
 				_timer = BetweenWaveGracePeriodSeconds;
+				_lastTimerTick = Time.GetTicksMsec();
 				break;
 
 			case WaveState.RegeneratingWorld:
@@ -239,6 +240,7 @@ public partial class WaveManager : Node
 
 		_state = WaveState.WaitingToStart;
 		_timer = BetweenWaveGracePeriodSeconds;
+		_lastTimerTick = Time.GetTicksMsec();
 	}
 
 
