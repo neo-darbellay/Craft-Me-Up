@@ -36,6 +36,7 @@ script = ExtResource("6_3vyid")
 position = Vector2(512, 700)
 ArrowEnabled = false
 FireballEnabled = false
+AimIndicatorEnabled = false
 
 [node name="Shopkeeper" parent="." unique_id=128381417 instance=ExtResource("7_5oxv2")]
 position = Vector2(512, 440)
