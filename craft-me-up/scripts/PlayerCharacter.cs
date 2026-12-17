@@ -50,7 +50,21 @@ public partial class PlayerCharacter : CharacterBody2D
 	private static int _carriedScore;
 
 	/// <summary>Forgets the carried score, call it when a brand new run starts</summary>
-	public static void ResetRun() => _carriedScore = 0;
+	public static void ResetRun()
+	{
+		_carriedScore = 0;
+		RunState.Reset();
+	}
+
+	/// <summary>Remembers what the next scene needs (the lives; the score and the coins are kept as they change)</summary>
+	public void SaveForNextScene()
+	{
+		if (IsBot)
+			return;
+
+		RunState.Lives = Lives;
+		RunState.Coins = Coins;
+	}
 
 	public void AddScore(int amount)
 	{
@@ -71,6 +85,10 @@ public partial class PlayerCharacter : CharacterBody2D
 			return;
 
 		Coins += amount;
+
+		if (!IsBot)
+			RunState.Coins = Coins;
+
 		EmitSignal(SignalName.CoinsChanged, Coins);
 	}
 
@@ -82,6 +100,10 @@ public partial class PlayerCharacter : CharacterBody2D
 			return false;
 
 		Coins -= cost;
+
+		if (!IsBot)
+			RunState.Coins = Coins;
+
 		EmitSignal(SignalName.CoinsChanged, Coins);
 		return true;
 	}
@@ -163,6 +185,9 @@ public partial class PlayerCharacter : CharacterBody2D
 	public bool FootstepFadeOut = true;
 
 	[ExportGroup("Aim Indicator")]
+	/// <summary>Show or hide the aiming arc and arrow.</summary>
+	[Export]
+	public bool AimIndicatorEnabled = true;
 
 	[Export(PropertyHint.Range, "0.1,10,0.1")]
 	public float AimRadiusMultiplier = 2.0f;
@@ -240,7 +265,14 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		// Coming from another scene: the score follows the player
 		if (!IsBot)
+		{
 			Score = _carriedScore;
+			Coins = RunState.Coins;
+
+			// Never come back dead or with more lives than the maximum
+			if (RunState.Lives > 0)
+				Lives = Mathf.Clamp(RunState.Lives, 1, MaxLives);
+		}
 
 		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
 		if (_sprite != null)
@@ -315,7 +347,7 @@ public partial class PlayerCharacter : CharacterBody2D
 		if (_aimIndicator == null || _aimArrow == null)
 			return;
 
-		bool visible = Lives > 0;
+		bool visible = AimIndicatorEnabled && Lives > 0;
 
 		_aimIndicator.Visible = visible;
 		_aimArrow.Visible = visible;
@@ -511,7 +543,10 @@ public partial class PlayerCharacter : CharacterBody2D
 
 		Score = 0;
 		if (!IsBot)
+		{
 			_carriedScore = 0;
+			RunState.Reset();
+		}
 		EmitSignal(SignalName.ScoreChanged, Score);
 	}
 

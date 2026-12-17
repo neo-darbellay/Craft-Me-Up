@@ -44,6 +44,7 @@ public partial class GameHud : CanvasLayer
 		_player.CoinsChanged += coins => _coinsLabel.Text = $"COINS {coins}";
 		_player.ScoreChanged += SetScore;
 		SetScore(_player.Score);
+		_coinsLabel.Text = $"COINS {_player.Coins}";
 		UpdateHealth(_player.Lives, _player.MaxLives);
 	}
 

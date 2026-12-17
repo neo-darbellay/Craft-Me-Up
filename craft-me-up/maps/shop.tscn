@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://bhq4cwfaqrey4" path="res://scripts/PauseMenu.cs" id="9_hxj66"]
 [ext_resource type="Script" uid="uid://csey3hjqiyser" path="res://scripts/FollowCamera.cs" id="10_hf7nr"]
 [ext_resource type="Script" uid="uid://cv183oy7if2v5" path="res://scripts/GameHud.cs" id="11_h1ylx"]
+[ext_resource type="Script" uid="uid://bbprpf242whke" path="res://scripts/Shop.cs" id="12_shop"]
+[ext_resource type="Script" uid="uid://dg3ew666orkyd" path="res://scripts/LoadingScreen.cs" id="13_loading"]
 
 [node name="World2" type="Node2D" unique_id=1099094845]
 
@@ -44,6 +46,7 @@ BotCanMove = false
 ArrowCooldown = 1.05
 ArrowEnabled = false
 FireballEnabled = false
+AimIndicatorEnabled = false
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1500000001]
 script = ExtResource("9_hxj66")
@@ -53,3 +56,9 @@ script = ExtResource("10_hf7nr")
 
 [node name="GameHud" type="CanvasLayer" parent="." unique_id=1500000003]
 script = ExtResource("11_h1ylx")
+
+[node name="Shop" type="Node" parent="." unique_id=1500000007]
+script = ExtResource("12_shop")
+
+[node name="LoadingScreen" type="CanvasLayer" parent="." unique_id=1500000008]
+script = ExtResource("13_loading")

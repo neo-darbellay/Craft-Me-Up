@@ -20,21 +20,17 @@ public partial class WorldGenerator : Node
 
 	private readonly RandomNumberGenerator _random = new();
 
-	// Set by PrepareNextBiome: the biome the next Generate() builds
+	// The biome the next Generate() builds (from RunState.NextBiome), null = pick one
 	private Biome _nextBiome;
 
 
-	public override void _Ready() => Generate();
-
-
-	/// <summary>
-	/// Picks the biome of the next Generate() right now, so the loading screen can show it.
-	/// </summary>
-	/// <returns>The biome, null if none could be chosen</returns>
-	public Biome PrepareNextBiome()
+	public override void _Ready()
 	{
-		_nextBiome = Biomes.PickRandom(_random);
-		return _nextBiome;
+		// Coming from the shop: the portal picked the biome (for the loading screen), build that one
+		_nextBiome = RunState.NextBiome;
+		RunState.NextBiome = null;
+
+		Generate();
 	}
 
 

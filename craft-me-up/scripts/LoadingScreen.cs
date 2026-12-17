@@ -13,8 +13,16 @@ public partial class LoadingScreen : CanvasLayer
 {
     // Used if a biome has no (or a missing) LoadingBackground
     private const string DefaultBackgroundPath = "res://sprites/Obstacle_Dirt.png";
-    private const string BaseText = "Generating new terrain";
+    private const string DefaultText = "Generating new terrain";
     private const int FontSize = 28;
+
+    /// <summary>
+    /// The loading screen of the whole game. It moves to the root of the tree so it stays up while
+    /// the scene changes (map to shop to map). A second one (another scene's) removes itself.
+    /// </summary>
+    public static LoadingScreen Instance => IsInstanceValid(_instance) ? _instance : null;
+
+    private static LoadingScreen _instance;
 
     /// <summary>True while the screen is up (the pause menu must not open on top of it)</summary>
     public static bool IsActive { get; private set; }
@@ -36,10 +44,22 @@ public partial class LoadingScreen : CanvasLayer
     private readonly Dictionary<string, Texture2D> _backgrounds = new();
     private Texture2D _defaultBackground;
     private ulong _dotStartTicks;
+    private string _baseText = DefaultText;
 
 
     public override void _Ready()
     {
+        if (Instance != null && Instance != this)
+        {
+            QueueFree();
+            return;
+        }
+
+        _instance = this;
+
+        // Not now: the scene's nodes are still being set up
+        CallDeferred(MethodName.MoveToRoot);
+
         // Must keep running while the game is paused, and sit over everything (even the pause menu)
         ProcessMode = ProcessModeEnum.Always;
         Layer = 200;
@@ -86,7 +106,7 @@ public partial class LoadingScreen : CanvasLayer
 
         _label = new Label
         {
-            Text = BaseText,
+            Text = DefaultText,
             HorizontalAlignment = HorizontalAlignment.Left,
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
@@ -96,11 +116,26 @@ public partial class LoadingScreen : CanvasLayer
         _label.AddThemeConstantOverride("outline_size", 4);
         panel.AddChild(_label);
 
-        // Reserve the width of the longest text (3 dots), so the label doesn't shift as the dots change
-        float width = _label.GetThemeFont("font").GetStringSize(BaseText + "...", HorizontalAlignment.Left, -1, FontSize).X;
-        _label.CustomMinimumSize = new Vector2(width + 4f, 0f);
+        SetBaseText(DefaultText);
 
         _dotStartTicks = Time.GetTicksMsec();
+    }
+
+
+    private void MoveToRoot()
+    {
+        if (GetParent() != GetTree().Root)
+            Reparent(GetTree().Root, false);
+    }
+
+
+    /// <summary>Sets the text (without the dots) and reserves the width of the longest version (3 dots), so the label doesn't shift as the dots change</summary>
+    private void SetBaseText(string text)
+    {
+        _baseText = text;
+
+        float width = _label.GetThemeFont("font").GetStringSize(text + "...", HorizontalAlignment.Left, -1, FontSize).X;
+        _label.CustomMinimumSize = new Vector2(width + 4f, 0f);
     }
 
 
@@ -120,7 +155,7 @@ public partial class LoadingScreen : CanvasLayer
         double elapsed = (Time.GetTicksMsec() - _dotStartTicks) / 1000.0;
 
         int dots = (int)(elapsed / DotInterval) % 3 + 1;
-        _label.Text = BaseText + new string('.', dots);
+        _label.Text = _baseText + new string('.', dots);
 
         _background.Size = GetViewport().GetVisibleRect().Size / BackgroundTileScale;
         _background.Scale = Vector2.One * BackgroundTileScale;
@@ -132,14 +167,17 @@ public partial class LoadingScreen : CanvasLayer
     /// The game is paused in the meantime.
     /// </summary>
     /// <param name="biome">The biome being generated: its LoadingBackground (see Biomes) is tiled behind the text</param>
-    /// <param name="work">What to do behind the screen (e.g. generating the world)</param>
-    public async Task RunAsync(Biome biome, Action work)
+    /// <param name="work">What to do behind the screen (e.g. changing the scene)</param>
+    /// <param name="text">The text shown, without the dots</param>
+    public async Task RunAsync(Biome biome, Action work, string text = DefaultText)
     {
         IsActive = true;
 
+        SetBaseText(text);
+
         _background.Texture = GetBackground(biome);
         _dotStartTicks = Time.GetTicksMsec();
-        _label.Text = BaseText + ".";
+        _label.Text = _baseText + ".";
         Visible = true;
 
         SceneTree tree = GetTree();

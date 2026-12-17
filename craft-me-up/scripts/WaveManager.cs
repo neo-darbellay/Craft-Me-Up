@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 public partial class WaveManager : Node
 {
@@ -31,6 +30,10 @@ public partial class WaveManager : Node
 	[Export]
 	public PackedScene EnemyScene;
 
+	/// <summary>Where the player goes once a boss wave is cleared</summary>
+	[Export(PropertyHint.File, "*.tscn")]
+	public string ShopScenePath = "res://maps/shop.tscn";
+
 	[ExportGroup("Mob spawn cooldown")]
 	/// <summary>Seconds between two spawns in wave 1 (a small random delay is added on top)</summary>
 	[Export(PropertyHint.Range, "0.05,5,0.05,suffix:s")]
@@ -52,7 +55,6 @@ public partial class WaveManager : Node
 	private Node2D _world;
 	private PlayerCharacter _player;
 	private GameHud _hud;
-	private LoadingScreen _loadingScreen;
 	private WorldGenerator _worldGenerator;
 	private TileMapLayer _ground;
 	private TileMapLayer _obstacles;
@@ -61,7 +63,7 @@ public partial class WaveManager : Node
 	private ulong _lastTimerTick;
 	private WaveState _state = WaveState.Finished;
 
-	// The current wave has bosses: the world is rebuilt once the wave is cleared
+	// The current wave has bosses: the shop (then a new world) comes once the wave is cleared
 	private bool _waveHasBoss;
 
 	public int CurrentWave { get; private set; } = 1;
@@ -71,7 +73,7 @@ public partial class WaveManager : Node
 		WaitingToStart,
 		Spawning,
 		WaitingForEnemies,
-		RegeneratingWorld,
+		EnteringShop,
 		Finished
 	}
 
@@ -90,7 +92,6 @@ public partial class WaveManager : Node
 
 		_player = _world.GetNodeOrNull<PlayerCharacter>("Player");
 		_hud = _world.GetNodeOrNull<GameHud>("GameHud");
-		_loadingScreen = _world.GetNodeOrNull<LoadingScreen>("LoadingScreen");
 		_worldGenerator = _world.GetNodeOrNull<WorldGenerator>("WorldGenerator");
 		_ground = _world.GetNodeOrNull<TileMapLayer>("Ground");
 		_obstacles = _world.GetNodeOrNull<TileMapLayer>("ObstacleLayer");
@@ -114,6 +115,11 @@ public partial class WaveManager : Node
 		}
 
 		_random.Randomize();
+
+		// Coming back from the shop: the run goes on where it stopped
+		if (RunState.Wave > 0)
+			CurrentWave = RunState.Wave;
+
 		_hud.SetWaveNumber(CurrentWave);
 		UpdateEnemiesRemaining();
 
@@ -181,8 +187,7 @@ public partial class WaveManager : Node
 
 				if (_waveHasBoss)
 				{
-					// Fire and forget: the state stays RegeneratingWorld until it's done
-					_ = RegenerateWorldAsync();
+					EnterShop();
 					break;
 				}
 
@@ -191,7 +196,7 @@ public partial class WaveManager : Node
 				_lastTimerTick = Time.GetTicksMsec();
 				break;
 
-			case WaveState.RegeneratingWorld:
+			case WaveState.EnteringShop:
 				break;
 		}
 	}
@@ -220,40 +225,31 @@ public partial class WaveManager : Node
 
 
 	/// <summary>
-	/// Rebuilds the map behind the loading screen (waves, score and coins are untouched), then
-	/// starts the usual pause before the next wave.
+	/// A boss wave is cleared: loading screen, then the shop. The wave number, the lives, the coins
+	/// and the score follow the player (see RunState), the next map is built when the player leaves.
 	/// </summary>
-	private async Task RegenerateWorldAsync()
+	private void EnterShop()
 	{
-		_state = WaveState.RegeneratingWorld;
+		_state = WaveState.EnteringShop;
 		_waveHasBoss = false;
 
-		if (_loadingScreen != null)
-		{
-			Biome biome = _worldGenerator.PrepareNextBiome();
-			await _loadingScreen.RunAsync(biome, RegenerateWorld);
-		}
-		else
-		{
-			RegenerateWorld();
-		}
+		// CurrentWave is already the next wave
+		RunState.Wave = CurrentWave;
+		_player.SaveForNextScene();
 
-		_state = WaveState.WaitingToStart;
-		_timer = BetweenWaveGracePeriodSeconds;
-		_lastTimerTick = Time.GetTicksMsec();
+		if (LoadingScreen.Instance == null)
+			ChangeToShop();
+		else
+			_ = LoadingScreen.Instance.RunAsync(null, ChangeToShop, "Entering the shop");
 	}
 
 
-	private void RegenerateWorld()
+	private void ChangeToShop()
 	{
-		// Shots still flying would end up inside the new map
-		foreach (Node shot in GetTree().GetNodesInGroup("projectiles"))
-			shot.QueueFree();
+		Error error = GetTree().ChangeSceneToFile(ShopScenePath);
 
-		_spawnedCells.Clear();
-
-		// Also puts the player back in the middle of the new map
-		_worldGenerator.Generate();
+		if (error != Error.Ok)
+			GD.PushError($"WaveManager could not load the shop {ShopScenePath}: {error}.");
 	}
 
 

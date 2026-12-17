@@ -35,6 +35,7 @@ public static class Biomes
         public const int PlainsGrass = 4;
         public const int JungleWater = 5;
         public const int PlainsWater = 6;
+        public const int NetherPortal = 7;   // the shop's portal
         public const int Lava = 17;
     }
 
