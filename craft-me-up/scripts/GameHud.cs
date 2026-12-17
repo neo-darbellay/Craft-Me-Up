@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 public partial class GameHud : CanvasLayer
 {
-	private const string FullHeartPath = "res://sprites/Misc_PlayerHeart.png";
+	private const string FullHeartPath = "res://sprites/Misc_HardcoreHeart.png";
 	private const string EmptyHeartPath = "res://sprites/Misc_EmptyHeart.png";
-	private const int HeartSize = 16;
+	private const int HeartSize = 24;
 
 	private readonly List<TextureRect> _hearts = new();
 
@@ -57,14 +57,14 @@ public partial class GameHud : CanvasLayer
 		root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(root);
 
-		PanelContainer healthPanel = CreatePanel();
-		healthPanel.AnchorLeft = 0f;
-		healthPanel.AnchorRight = 0f;
+		PanelContainer healthPanel = CreatePanel(visible: false);
+		healthPanel.AnchorLeft = 0.5f;
+		healthPanel.AnchorRight = 0.5f;
 		healthPanel.AnchorTop = 1f;
 		healthPanel.AnchorBottom = 1f;
-		healthPanel.OffsetLeft = 20f;
-		healthPanel.OffsetTop = -60f;
-		healthPanel.OffsetRight = 224f;
+		healthPanel.OffsetLeft = -182f;
+		healthPanel.OffsetTop = -72f;
+		healthPanel.OffsetRight = 182f;
 		healthPanel.OffsetBottom = -20f;
 		root.AddChild(healthPanel);
 
@@ -80,7 +80,7 @@ public partial class GameHud : CanvasLayer
 		{
 			MouseFilter = Control.MouseFilterEnum.Ignore
 		};
-		_healthRow.AddThemeConstantOverride("separation", 2);
+		_healthRow.AddThemeConstantOverride("separation", 4);
 		heartCenter.AddChild(_healthRow);
 
 		PanelContainer statusPanel = CreatePanel();
@@ -130,12 +130,12 @@ public partial class GameHud : CanvasLayer
 	}
 
 
-	private static PanelContainer CreatePanel()
+	private static PanelContainer CreatePanel(bool visible = true)
 	{
 		StyleBoxFlat style = new()
 		{
-			BgColor = new Color(0.06f, 0.06f, 0.07f, 0.82f),
-			BorderColor = new Color(0.47f, 0.43f, 0.36f, 1f),
+			BgColor = visible ? new Color(0.06f, 0.06f, 0.07f, 0.82f) : new Color(0, 0, 0, 0),
+			BorderColor = visible ? new Color(0.47f, 0.43f, 0.36f, 1f) : new Color(0, 0, 0, 0),
 			ContentMarginLeft = 8,
 			ContentMarginRight = 8,
 			ContentMarginTop = 4,
