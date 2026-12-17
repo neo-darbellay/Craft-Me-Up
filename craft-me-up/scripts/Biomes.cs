@@ -12,7 +12,9 @@ public readonly record struct ObstacleDefinition(int Source, int Health);
 /// <param name="FoliageChancePercent">Chance of foliage on each free tile</param>
 /// <param name="Obstacles">The obstacles that can be placed</param>
 /// <param name="LoadingBackground">Tiled behind the "Generating new terrain..." screen</param>
-public sealed record Biome(string Name, int Weight, int GroundSource, int LeavesSource, int FoliageChancePercent, ObstacleDefinition[] Obstacles, string LoadingBackground);
+/// <param name="LiquidSource">Liquid of the pools (Ground_Tileset source), -1 for none</param>
+/// <param name="LiquidCoveragePercent">Share of the map covered by the pools</param>
+public sealed record Biome(string Name, int Weight, int GroundSource, int LeavesSource, int FoliageChancePercent, ObstacleDefinition[] Obstacles, string LoadingBackground, int LiquidSource = -1, int LiquidCoveragePercent = 0);
 
 /// <summary>
 /// The one place for biome data: the tile source ids, the biomes (look, obstacles, weights,
@@ -31,6 +33,9 @@ public static class Biomes
         public const int Stone = 2;
         public const int JungleGrass = 3;
         public const int PlainsGrass = 4;
+        public const int JungleWater = 5;
+        public const int PlainsWater = 6;
+        public const int Lava = 17;
     }
 
     /// <summary>Sources of Obstacles_Tileset</summary>
@@ -62,7 +67,9 @@ public static class Biomes
         LeavesSource: Leaves.Plains,
         FoliageChancePercent: 4,
         Obstacles: new[] { new ObstacleDefinition(Obstacle.Wood, 10) },
-        LoadingBackground: DirtBackground);
+        LoadingBackground: DirtBackground,
+        LiquidSource: Ground.PlainsWater,
+        LiquidCoveragePercent: 1);
 
     public static readonly Biome Jungle = new(
         Name: "Jungle",
@@ -75,7 +82,9 @@ public static class Biomes
             new ObstacleDefinition(Obstacle.Wood, 10),
             new ObstacleDefinition(Obstacle.Dirt, 5)
         },
-        LoadingBackground: DirtBackground);
+        LoadingBackground: DirtBackground,
+        LiquidSource: Ground.JungleWater,
+        LiquidCoveragePercent: 2);
 
     public static readonly Biome Desert = new(
         Name: "Desert",

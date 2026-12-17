@@ -8,6 +8,12 @@ public partial class WorldGenerator : Node
 	private const int ObstacleHealthPerChunk = 60;
 	private const float MinimumObstacleDensityMultiplier = 0.25f;
 	private const float MaximumObstacleDensityMultiplier = 2f;
+	// Lakes: their radius in tiles, and how much their shore wobbles (share of the radius)
+	private const float MinimumLakeRadius = 3f;
+	private const float MaximumLakeRadius = 7f;
+	private const float ShoreWobble = 0.35f;
+	private const float ShoreNoiseFrequency = 0.15f;
+	private const int MaximumLakes = 1000;
 
 	[Export(PropertyHint.Range, "16,512,16")]
 	public int MapSizeInTiles = 256;
@@ -56,11 +62,13 @@ public partial class WorldGenerator : Node
 			return;
 		}
 
+		TileMapLayer belowGround = world.GetNode<TileMapLayer>("BelowGround");
 		TileMapLayer ground = world.GetNode<TileMapLayer>("Ground");
 		TileMapLayer foliage = world.GetNode<TileMapLayer>("AboveGround");
 		TileMapLayer obstacles = world.GetNode<TileMapLayer>("ObstacleLayer");
 		PlayerCharacter player = world.GetNode<PlayerCharacter>("Player");
 
+		belowGround.Clear();
 		ground.Clear();
 		foliage.Clear();
 		obstacles.Clear();
@@ -71,6 +79,8 @@ public partial class WorldGenerator : Node
 
 		HashSet<Vector2I> occupied = ReserveCharacterCells(world, ground, player, mapSize);
 		GenerateGround(ground, biome, mapSize);
+		// Before the obstacles and the foliage, so none of them end up in a pool
+		GenerateLiquid(ground, belowGround, biome, occupied, mapSize);
 		GenerateObstacles(obstacles, biome, occupied, mapSize);
 		GenerateFoliage(foliage, biome, occupied, mapSize);
 		GenerateBorder(ground, mapSize);
@@ -90,6 +100,59 @@ public partial class WorldGenerator : Node
 					biome.GroundSource,
 					Vector2I.Zero,
 					TileAlternatives.Random(ground, biome.GroundSource, _random));
+			}
+		}
+	}
+
+
+	/// <summary>
+	/// Digs lakes of the biome's liquid (round shapes with a wobbly shore) until they cover the
+	/// wanted share of the map, with sand under them. The lake cells are added to occupied.
+	/// </summary>
+	private void GenerateLiquid(
+		TileMapLayer ground,
+		TileMapLayer belowGround,
+		Biome biome,
+		HashSet<Vector2I> occupied,
+		int mapSize)
+	{
+		if (biome.LiquidSource < 0 || biome.LiquidCoveragePercent <= 0)
+			return;
+
+		FastNoiseLite shore = new()
+		{
+			Seed = (int)_random.Randi(),
+			Frequency = ShoreNoiseFrequency
+		};
+
+		int remaining = mapSize * mapSize * Mathf.Clamp(biome.LiquidCoveragePercent, 0, 100) / 100;
+
+		for (int lake = 0; lake < MaximumLakes && remaining > 0; lake++)
+		{
+			Vector2I center = new(_random.RandiRange(0, mapSize - 1), _random.RandiRange(0, mapSize - 1));
+			float radius = _random.RandfRange(MinimumLakeRadius, MaximumLakeRadius);
+			int reach = Mathf.CeilToInt(radius * (1f + ShoreWobble));
+
+			for (int y = center.Y - reach; y <= center.Y + reach; y++)
+			{
+				for (int x = center.X - reach; x <= center.X + reach; x++)
+				{
+					Vector2I cell = new(x, y);
+
+					// Inside the map only, and characters' spawn areas stay dry
+					if (x < 0 || x >= mapSize || y < 0 || y >= mapSize || occupied.Contains(cell))
+						continue;
+
+					float shoreRadius = radius * (1f + ShoreWobble * shore.GetNoise2D(x, y));
+
+					if (new Vector2(x - center.X, y - center.Y).Length() > shoreRadius)
+						continue;
+
+					ground.SetCell(cell, biome.LiquidSource, Vector2I.Zero);
+					belowGround.SetCell(cell, Biomes.Ground.Sand, Vector2I.Zero);
+					occupied.Add(cell);
+					remaining--;
+				}
 			}
 		}
 	}

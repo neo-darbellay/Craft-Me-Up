@@ -105,6 +105,7 @@ public partial class MenuDemo : Node
 
 		_bot = GD.Load<PackedScene>("res://assets/player_character.tscn").Instantiate<PlayerCharacter>();
 		_bot.IsBot = true;
+		_bot.CustomTexture = GD.Load<Texture2D>("res://sprites/Character_Alex.png");
 		_bot.Died += OnBotDied;
 		_bot.HealthChanged += OnBotHealthChanged;
 		_menu.AddChild(_bot);

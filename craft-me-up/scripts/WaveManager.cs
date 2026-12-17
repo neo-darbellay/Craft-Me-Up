@@ -462,6 +462,9 @@ public partial class WaveManager : Node
 		if (_spawnedCells.Contains(cell) || _obstacles.GetCellSourceId(cell) != -1)
 			return false;
 
+		if (PathField.IsLiquid(_ground.GetCellSourceId(cell)))
+			return false;
+
 		Vector2 position = _ground.ToGlobal(_ground.MapToLocal(cell));
 		if (position.DistanceSquaredTo(_player.GlobalPosition) < minimumDistance * minimumDistance)
 			return false;

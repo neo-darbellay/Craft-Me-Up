@@ -2,6 +2,9 @@ using Godot;
 
 public partial class PlayerCharacter : CharacterBody2D
 {
+	/// <summary>Collision layer of the liquids (see GenerateTileSet.gd): blocks characters, not shots</summary>
+	public const uint LiquidCollisionLayer = 16u;
+
 	[Signal]
 	public delegate void DiedEventHandler();
 
@@ -228,9 +231,9 @@ public partial class PlayerCharacter : CharacterBody2D
 		MaxLives = Lives;
 
 		// Layer 1 = player
-		// Mask 1 = world, mask 4 = obstacles
+		// Mask 1 = world, mask 4 = obstacles, mask 5 = liquids
 		CollisionLayer = 1u;
-		CollisionMask = 1u | 8u;
+		CollisionMask = 1u | 8u | LiquidCollisionLayer;
 
 		// Lets enemies find their target
 		AddToGroup("player");

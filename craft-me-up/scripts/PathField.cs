@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// Shared pathfinding for ground enemies: one Dijkstra "flow field" computed outward from the
 /// target, so any number of enemies can ask "which way do I go?" for the price of one search.
 ///
-/// - Bedrock / off-map cells and invincible obstacles are walls.
+/// - Bedrock / liquid / off-map cells and invincible obstacles are walls.
 /// - Destructible obstacles are passable but expensive (cost grows with their health), so an
 ///   enemy walks around a short wall but chews through a thin one instead of a huge detour.
 /// - Diagonal moves can't cut corners, and cells next to obstacles cost a bit more so
@@ -119,7 +119,7 @@ public partial class PathField : Node2D
     {
         int ground = _ground.GetCellSourceId(cell);
 
-        if (ground == -1 || ground == Biomes.Ground.Bedrock)
+        if (ground == -1 || ground == Biomes.Ground.Bedrock || IsLiquid(ground))
             return float.PositiveInfinity;
 
         if (_obstacles.GetCellSourceId(cell) == -1)
@@ -130,6 +130,10 @@ public partial class PathField : Node2D
 
         return 1f + Mathf.Min(ObstacleBaseCost + _obstacles.GetHealth(cell) * ObstacleCostPerHealth, MaxObstacleCost);
     }
+
+    /// <summary>True for the Ground_Tileset sources enemies go around</summary>
+    public static bool IsLiquid(int source)
+        => source is Biomes.Ground.JungleWater or Biomes.Ground.PlainsWater or Biomes.Ground.Lava;
 
     private bool HasObstacle(Vector2I cell) => !InWindow(cell) || _cost[Index(cell)] > 1f;
 

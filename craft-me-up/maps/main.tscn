@@ -24,6 +24,9 @@ MapSizeInTiles = 128
 [node name="BossBarManager" type="CanvasLayer" parent="." unique_id=359620232]
 script = ExtResource("1_3oufs")
 
+[node name="BelowGround" type="TileMapLayer" parent="." unique_id=105301190]
+tile_set = ExtResource("1_oduwx")
+
 [node name="Ground" type="TileMapLayer" parent="." unique_id=784333265]
 tile_set = ExtResource("1_oduwx")
 
