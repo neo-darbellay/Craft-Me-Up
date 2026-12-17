@@ -71,7 +71,7 @@ const EXTRA_GROUND_TEXTURES = {
 const GROUND_COLLISION_LAYER = 1
 
 # false: characters walk through water and lava. true: they're blocked (shots still fly over)
-const LIQUID_COLLISIONS = false
+const LIQUID_COLLISIONS = true
 const LIQUID_COLLISION_LAYER = 16
 
 # Biomes
