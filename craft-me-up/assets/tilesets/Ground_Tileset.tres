@@ -91,7 +91,6 @@ texture = ExtResource("10_ttffk")
 0:0/animation_frame_18/duration = 1.0
 0:0/animation_frame_19/duration = 1.0
 0:0/0 = 0
-0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_id70u"]
 resource_name = "Stone"
@@ -168,7 +167,6 @@ texture = ExtResource("6_avumi")
 0:0/animation_frame_30/duration = 1.0
 0:0/animation_frame_31/duration = 1.0
 0:0/0 = 0
-0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7422w"]
 resource_name = "Plains_Water"
@@ -208,7 +206,6 @@ texture = ExtResource("7_6db45")
 0:0/animation_frame_30/duration = 1.0
 0:0/animation_frame_31/duration = 1.0
 0:0/0 = 0
-0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_aglc5"]
 resource_name = "NetherPortal"
